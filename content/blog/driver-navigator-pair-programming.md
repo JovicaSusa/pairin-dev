@@ -1,12 +1,12 @@
 ---
 title: The Driver/Navigator Technique, Explained
-description: How driver and navigator pair programming works, what each role does, how to run a session, and the common mistakes, including when you're pairing remotely.
+description: How driver and navigator pair programming works, what each role does, how to run a session, the habits that keep both people thinking, and how to do it remotely.
 date: 2026-12-03
 ---
 
 Driver and navigator is the classic way to pair program, and it sounds almost too simple: one person types, the other watches, and every so often you swap. That simplicity is also how it goes wrong. Without a bit of structure, one person ends up doing all the work while the other nods along and quietly checks their phone.
 
-This guide covers what each role is actually for, how a session runs, and the habits that keep both people thinking. If you're new to pairing in general, start with our [guide to pair programming](/blog/what-is-pair-programming).
+A little structure fixes that: knowing what each role is actually for, running the session in small steps, and a few habits that keep both people thinking. If you're new to pairing in general, start with our [guide to pair programming](/blog/what-is-pair-programming).
 
 ## The two roles
 
@@ -65,6 +65,6 @@ This is close to strong-style pairing, where the person with the idea isn't allo
 
 ## The short version
 
-The roles are simple: one person types and handles the step in front of them, the other watches the bigger picture. What makes it work is everything around them: a tiny goal you both agree on, a navigator who asks before fixing, a driver who thinks out loud, and swapping often enough that nobody drifts off.
+The roles are simple. One person types and handles the step in front of them, and the other keeps an eye on the bigger picture. What makes it work is everything around them: a tiny goal you both agree on, a navigator who asks before fixing, a driver who thinks out loud, and swapping often enough that nobody drifts off.
 
 The hardest part is often having someone to try it with. If you don't have a partner yet, our guide on [how to find a coding buddy](/blog/how-to-find-a-coding-buddy) covers where to look, and [Pairin](/) is built for that step: you post what you want to learn, talk to the people who apply, and commit only when it feels like a good fit.
