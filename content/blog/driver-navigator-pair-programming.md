@@ -1,7 +1,7 @@
 ---
 title: The Driver/Navigator Technique, Explained
 description: How driver and navigator pair programming works, what each role does, how to run a session, the habits that keep both people thinking, and how to do it remotely.
-date: 2026-12-03
+date: 2026-12-01
 ---
 
 Driver and navigator is the classic way to pair program, and it sounds almost too simple: one person types, the other watches, and every so often you swap. That simplicity is also how it goes wrong. Without a bit of structure, one person ends up doing all the work while the other nods along and quietly checks their phone.
