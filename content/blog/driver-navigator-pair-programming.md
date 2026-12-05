@@ -57,6 +57,8 @@ Pairing over a call works the same way. There are two common setups:
 
 If you swap machines often, a small open-source tool like [mob.sh](https://mob.sh/) can hand the code over through git, so nobody has to commit and pull by hand.
 
+For more options, with what's free and what's being retired, see our list of [remote pair programming tools](/blog/remote-pair-programming-tools).
+
 ## When you're at different levels
 
 If one of you is further along, the usual advice is to let the less experienced person drive more. Böckeler and Siessegger put it directly: "if you are the more experienced coder in a pair, make sure to be in the navigator's seat most of the time." Typing the code yourself, with someone explaining as you go, teaches more than watching someone else type it.
