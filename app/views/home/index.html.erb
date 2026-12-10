@@ -8,7 +8,7 @@
 
 <% faqs = [
   { q: "What is Pairin?", a: "Pairin helps people learning programming find a steady partner. You post what you want to learn and talk to the people who apply. If it's a good fit, you both commit and get a private Workspace." },
-  { q: "Is Pairin free?", a: "Yes. Pairin is free during its beta." },
+  { q: "Is Pairin free?", a: "Yes. Pairin is free to use, and there are no paid plans." },
   { q: "How do I find a partner?", a: "Post a partner search, or browse other people's searches and apply. Once you've signed in, you can filter by tag, commitment, level and language." },
   { q: "Do I have to book a session or a call?", a: "No. There are no time slots and no intro calls. You talk in the app first, then the two of you decide how and when to work together." },
   { q: "What's in a Workspace?", a: "It's private to the two of you, with your chat, an optional shared goal, how long you each committed to, and a weekly check-in." },
@@ -69,10 +69,6 @@
 <%# HERO — copy left, an example of the flow right %>
 <section class="px-6 md:px-16 lg:px-24 pt-12 pb-12 md:pt-20 md:pb-20 grid md:grid-cols-2 gap-12 md:gap-20 items-center border-b-4 border-black">
   <div>
-    <div class="inline-flex items-center gap-2 bg-white border-2 border-black rounded-full px-4 py-1.5 text-sm font-bold mb-6 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-      Free during beta
-    </div>
-
     <h1 class="font-display font-extrabold text-5xl md:text-6xl lg:text-7xl leading-tight tracking-tight mb-5">
       Learn programming with
       <span class="bg-orange text-black px-2 rounded-md inline-block leading-tight">a partner</span>,
@@ -150,7 +146,7 @@
 
 <%# STRIP %>
 <div class="border-b-4 border-black px-6 md:px-24 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 bg-yellow-50">
-  <% [["Free", "during beta"], ["Talk", "before you commit"], ["Your pace,", "your schedule"], ["Help", "shape the roadmap"]].each do |first, second| %>
+  <% [["Free", "to use"], ["Talk", "before you commit"], ["Your pace,", "your schedule"], ["Help", "shape the roadmap"]].each do |first, second| %>
     <p class="text-center font-display font-extrabold text-lg md:text-xl tracking-tight text-black">
       <%= first %> <span class="text-purple"><%= second %></span>
     </p>

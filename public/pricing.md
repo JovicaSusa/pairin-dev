@@ -1,11 +1,10 @@
 # Pricing — Pairin
 
-## Free (Beta)
-- Price: $0/month
-- Limits: Unlimited pair programming sessions
-- Features: Live matching, scheduled pair requests, session retros, community access, match by tech stack and experience level
-- Availability: Free for all users during the beta period
+## Free
+- Price: $0
+- Plan limits: none. There are no paid tiers and no features held back. Fair-use limits apply to prevent spam: new accounts can send up to 5 applications a day during their first week, and everyone can send up to 60 chat messages an hour.
+- Features: partner searches, applications and chat before you commit, and a shared Workspace for each partnership with scheduled sessions, shared resources, a shared goal and weekly check-ins.
 
-Pairin is currently in public beta. All features are free while in beta. Paid tiers have not been announced yet.
+Pairin is free to use. There are no paid plans.
 
 Contact: info@pairin.dev
