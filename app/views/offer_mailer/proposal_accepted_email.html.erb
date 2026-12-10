@@ -20,6 +20,9 @@
                 <p style="margin: 0; line-height: 24px">
                   <strong><%= @accepter.display_name %></strong> said yes to becoming partners on "<strong><%= @offer.pair_request.subject %></strong>".
                 </p>
+                <p style="margin: 16px 0 0; line-height: 24px">
+                  Your Workspace has a short <a href="<%= @conversation_url %>" style="color: #7354EE; font-weight: 600">"How to start" guide</a> for <%= @offer.partnership.starter_guide.name %>.
+                </p>
                 <p style="margin: 32px 0; text-align: center">
                   <a href="<%= @conversation_url %>" style="display: inline-block; border: 2px solid #000001; border-radius: 12px; background-color: #FF8B37; padding: 12px 24px; font-weight: 600; color: #000001; text-decoration: none">
                     Open your Workspace

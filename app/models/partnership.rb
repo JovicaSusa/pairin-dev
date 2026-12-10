@@ -62,6 +62,24 @@ class Partnership < ApplicationRecord
     [offer.offerer, offer.poster]
   end
 
+  def starter_guide
+    StarterGuide.new(pair_request.kind)
+  end
+
+  # The "How to start" card is open in week 1 and collapsed after, unless this
+  # person chose otherwise. Each partner's choice is their own.
+  def guide_open_for?(user)
+    case guide_choices[user.id.to_s]
+    when "open" then true
+    when "hidden" then false
+    else weeks_completed.zero?
+    end
+  end
+
+  def choose_guide!(user, open:)
+    update!(guide_choices: guide_choices.merge(user.id.to_s => open ? "open" : "hidden"))
+  end
+
   # How many whole weeks it has run: week 1's check-in goes out after 7 days.
   def weeks_completed
     ((Time.current - created_at) / CHECK_IN_EVERY).floor
