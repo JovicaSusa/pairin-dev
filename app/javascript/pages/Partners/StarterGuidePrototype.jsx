@@ -20,7 +20,11 @@ export const WEEKS = [
 const KIND = "Mock interviews";
 const STEPS = [
   "Book a 1-hour call. You'll each interview the other for 30 minutes.",
-  "Before the call, pick one question for your partner and read its solution. Grind 75 on Tech Interview Handbook is a free place to start.",
+  <>
+    Before the call, pick one question for your partner and read its solution.{" "}
+    <a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noopener noreferrer" className="font-bold underline">Grind 75</a>{" "}
+    is a free list to pick from.
+  </>,
   "As the interviewer, read the question, then mostly listen. Hint only when they're stuck.",
   "Use the last 5 minutes for feedback: communication, problem solving, code, testing.",
   "Swap roles and go again.",
@@ -31,7 +35,7 @@ const PANEL = "rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,
 function Steps({ steps = STEPS, className = "" }) {
   return (
     <ol className={`list-decimal space-y-1.5 pl-5 text-sm ${className}`}>
-      {steps.map((s) => <li key={s}>{s}</li>)}
+      {steps.map((s, i) => <li key={i}>{s}</li>)}
     </ol>
   );
 }

@@ -31,3 +31,7 @@ Value comes entirely from the user's own history — works identically whether t
 Build the **inactivity win-back email** next: a single job + one mailer, no new schema required, and it directly attacks the "will they come back" problem better than anything content-based, since it doesn't rely on there being anything interesting on the app yet.
 
 Wall itself (public feed) should stay queued but deferred until there's a critical mass of active users to seed it — see `immediate-pairing-implementation-plan.md` for the currently-in-progress work it's sequenced behind.
+
+## Update 2026-12-01
+
+A follow-up with content ideas that work at low user counts, including a way to fill the Wall from check-in logs: [retention-content-ideas.md](retention-content-ideas.md).
