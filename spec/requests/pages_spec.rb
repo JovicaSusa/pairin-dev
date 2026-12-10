@@ -29,7 +29,7 @@ RSpec.describe "Legal pages", type: :request do
       get path
 
       expect(response.body).not_to match(/retro|session summar|pair-programming session|pairing partner/i)
-      expect(response.body).to include("Last updated November 5, 2026")
+      expect(response.body).to include("Last updated December 10, 2026")
     end
   end
 
