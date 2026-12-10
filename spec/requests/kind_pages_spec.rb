@@ -74,6 +74,13 @@ RSpec.describe "Kind pages", type: :request do
     KindPage.all.each { |page| expect(response.body).to include("https://pairin.dev#{page.path}") }
   end
 
+  it "lists every kind in pricing.md, keeping the fair-use limits" do
+    body = Rails.public_path.join("pricing.md").read
+
+    expect(body).to include(*PairRequest::KINDS.values.map { |kind| kind[:label].downcase })
+    expect(body).to include("no paid plans", "Fair-use limits")
+  end
+
   it "serves llms.txt with every kind page" do
     body = Rails.public_path.join("llms.txt").read
 
