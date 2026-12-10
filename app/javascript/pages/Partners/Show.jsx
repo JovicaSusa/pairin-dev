@@ -7,6 +7,7 @@ import WorkspaceFrame, { Goal } from "@/components/WorkspaceFrame";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { VariantATop, VariantBGoal, VariantCTile, useStarterGuidePrototype } from "./StarterGuidePrototype";
 
 const PANEL = "rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]";
 const TILE_LABEL = "text-xs font-bold uppercase tracking-widest";
@@ -232,6 +233,10 @@ function Commitments({ partnership }) {
 // The Workspace overview: tiles that each open a space of their own (#241).
 export default function Show({ partnership }) {
   const name = partnership.conversation.other.name;
+  const { variant, week, switcher } = useStarterGuidePrototype();
+  const k = `${variant}-${week}`;
+  const goal = <Goal key={partnership.goal ?? ""} partnership={partnership} />;
+  const tile = variant === "C" && <VariantCTile key={k} week={week} />;
 
   return (
     <WorkspaceFrame partnership={partnership} title={`You and ${name}`} back={{ href: "/partners", label: "Partners" }}>
@@ -242,19 +247,25 @@ export default function Show({ partnership }) {
         </div>
       )}
 
-      <div className="mb-4 md:mb-6">
-        <Goal key={partnership.goal ?? ""} partnership={partnership} />
-      </div>
+      {variant === "A" && <VariantATop key={k} week={week} />}
+      {variant === "B" ? (
+        <VariantBGoal key={k} week={week} goal={goal} />
+      ) : (
+        <div className="mb-4 md:mb-6">{goal}</div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+        {week === "1" && tile}
         <NextSessionTile partnership={partnership} />
         <ChatTile partnership={partnership} />
         <SessionsTile partnership={partnership} />
         <ResourcesTile partnership={partnership} />
         <WeeksTile partnership={partnership} />
         <Commitments partnership={partnership} />
+        {week !== "1" && tile}
         {!partnership.ended && <div className="flex items-end"><EndPartnership partnership={partnership} /></div>}
       </div>
+      {switcher}
     </WorkspaceFrame>
   );
 }
