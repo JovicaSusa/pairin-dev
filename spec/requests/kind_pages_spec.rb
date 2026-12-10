@@ -15,7 +15,8 @@ RSpec.describe "Kind pages", type: :request do
       expect(html.at("title").text).to eq("#{page.title} - Pairin")
       expect(html.at('meta[name="description"]')["content"]).to eq(page.description)
       expect(html.at('link[rel="canonical"]')["href"]).to eq("https://pairin.dev#{page.path}")
-      expect(response.body).to include(CGI.escapeHTML(page.steps.first[:text]))
+      steps = html.at("#how-to-run-it").text.squish
+      page.steps.each { |step| expect(steps).to include(step[:text]) }
 
       faq = json_ld.find { |data| data["@type"] == "FAQPage" }
       expect(faq["mainEntity"].map { |q| q["name"] }).to eq(page.faqs.map { |f| f[:q] })
@@ -28,6 +29,28 @@ RSpec.describe "Kind pages", type: :request do
       expect(links).to include(*page.others.map(&:path), "/")
       expect(links).not_to include(page.path)
     end
+  end
+
+  it "shows a made-up example, a share image, icons, a footer and a Login link" do
+    get "/mock-interview-partner"
+
+    html = Nokogiri::HTML(response.body)
+    expect(html.at('[role="img"]')["aria-label"]).to include("made up")
+    expect(html.at('[role="img"]').text).to include("Example", "React interview prep")
+    expect(html.at('meta[property="og:image"]')["content"]).to include("og-mock_interviews")
+    expect(html.css("svg").size).to be >= 6
+    expect(html.at("footer").text).to include("Privacy policy", "Blog")
+    expect(html.css("a").map { |a| a["href"] }).to include("/users/sign_in", "/#how-it-works")
+  end
+
+  it "has a share image for every kind page" do
+    KindPage.all.each { |page| expect(Rails.root.join("app/assets/images/og-#{page.kind}.png")).to exist }
+  end
+
+  it "says it's new instead of showing a small count" do
+    get "/code-review-partner"
+
+    expect(response.body).to include("New on Pairin: be one of the first to post a code review swap search.")
   end
 
   describe "the button" do

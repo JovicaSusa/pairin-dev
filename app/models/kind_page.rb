@@ -7,6 +7,11 @@ class KindPage
 
   PAGES = {
     "mock_interviews" => {
+      example: {
+        search: "React interview prep", tags: ["React", "JavaScript"], commitment: "A few weeks",
+        messages: [["Priya", "I'm preparing for frontend roles too. Want to do two rounds a week?"], ["Tom", "Yes. Tuesday at 7? You interview me first, I'll pick a question for you."]],
+        outcome: "First mock interview booked."
+      },
       path: "/mock-interview-partner",
       title: "Find a Mock Interview Partner for Coding Interviews",
       description: "Practise coding interviews with someone preparing too. Take turns interviewing each other, give feedback, and keep going every week. Free.",
@@ -24,6 +29,11 @@ class KindPage
       ]
     },
     "code_review" => {
+      example: {
+        search: "Swap reviews on our side projects", tags: ["Python", "Django"], commitment: "1–3 months",
+        messages: [["Lena", "Sent you my first PR: search filters, about 90 lines. Mostly unsure about the query."], ["Omar", "On it tonight. Mine's the login form, feel free to be picky."]],
+        outcome: "Two reviews swapped this week."
+      },
       path: "/code-review-partner",
       title: "Find a Code Review Partner to Swap Reviews With",
       description: "Swap code reviews with another developer. Each week you send one small piece of code and review theirs, with kind, specific feedback. Free.",
@@ -41,6 +51,11 @@ class KindPage
       ]
     },
     "accountability" => {
+      example: {
+        search: "Weekly goals while learning JavaScript", tags: ["JavaScript"], commitment: "Open-ended",
+        messages: [["Mia", "This week: finish the arrays chapter and two practice problems."], ["Ben", "Mine: deploy my portfolio. Check in Friday evening?"]],
+        outcome: "Friday check-in agreed."
+      },
       path: "/accountability-partner",
       title: "Find an Accountability Partner for Learning to Code",
       description: "Keep learning to code with an accountability partner. Share your goals at the start of each week and check in at the end. A few minutes a week. Free.",
@@ -58,6 +73,11 @@ class KindPage
       ]
     },
     "skill_swap" => {
+      example: {
+        search: "My Rails for your AI coding tools", tags: ["Rails", "AI"], commitment: "A few weeks",
+        messages: [["Ana", "I can help with Rails. I'd love to learn how you use AI tools day to day."], ["Kai", "Deal. First half on your app, second half on my setup?"]],
+        outcome: "Swap agreed: 45 minutes each."
+      },
       path: "/skill-swap-partner",
       title: "Swap Programming Skills With a Partner",
       description: "Teach what you know and learn what you don't. Find a developer to swap programming skills with, half your skill, half theirs. Free.",
@@ -75,6 +95,11 @@ class KindPage
       ]
     },
     "project" => {
+      example: {
+        search: "Build a habit tracker in React", tags: ["React", "Node.js"], commitment: "1–3 months",
+        messages: [["Sam", "Shall we keep version one to 4 features and ship in 5 weeks?"], ["Noor", "Yes. I'll set up the repo tonight and add you."]],
+        outcome: "Shared repo created."
+      },
       path: "/project-partner",
       title: "Find a Partner to Build a Coding Project With",
       description: "Build a real project with another developer. Agree on something small, share a GitHub repository and finish it together in a few weeks. Free.",
@@ -113,6 +138,7 @@ class KindPage
   def intro = @page[:intro]
   def suits = @page[:suits]
   def faqs = @page[:faqs] + [FREE_FAQ]
+  def example = @page[:example]
   def label = PairRequest::KINDS.fetch(kind)[:label]
   def hint = PairRequest::KINDS.fetch(kind)[:hint]
   def steps = StarterGuide.new(kind).steps
