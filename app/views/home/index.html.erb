@@ -218,6 +218,7 @@
   <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 list-none">
     <li>
       <a href="/users/sign_up?ref=home-kinds" class="block h-full bg-yellow-50 border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5">
+        <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-purple text-white border-2 border-black"><%= kind_icon("learning") %></span>
         <span class="font-display font-bold text-lg block"><%= PairRequest::KINDS["learning"][:label] %></span>
         <span class="text-gray-600 text-sm"><%= PairRequest::KINDS["learning"][:hint] %></span>
       </a>
@@ -225,6 +226,7 @@
     <% KindPage.all.each do |page| %>
       <li>
         <a href="<%= page.path %>" class="block h-full bg-yellow-50 border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5">
+          <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-purple text-white border-2 border-black"><%= kind_icon(page.kind) %></span>
           <span class="font-display font-bold text-lg block"><%= page.label %></span>
           <span class="text-gray-600 text-sm"><%= page.hint %></span>
         </a>
