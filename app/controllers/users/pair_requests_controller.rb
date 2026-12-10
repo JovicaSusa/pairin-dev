@@ -19,7 +19,9 @@ class Users::PairRequestsController < ApplicationController
   def new
     @pair_request = current_user.pair_requests.build
     
-    render inertia: 'Users/PairRequests/New', props: form_props
+    # A kind page's button preselects its kind (#281).
+    kind = PairRequest::KINDS.key?(params[:kind]) ? params[:kind] : "learning"
+    render inertia: 'Users/PairRequests/New', props: form_props.merge(kind:)
   end
 
   def edit

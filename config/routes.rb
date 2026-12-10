@@ -21,6 +21,9 @@ Rails.application.routes.draw do
   root "home#index"
 
   get "privacy" => "pages#privacy", as: :privacy
+  KindPage::PAGES.each do |kind, page|
+    get page[:path] => "kind_pages#show", defaults: { kind: }, as: "#{kind}_page"
+  end
   get "terms" => "pages#terms", as: :terms
   get "account-suspended" => "pages#account_suspended", as: :account_suspended
 
