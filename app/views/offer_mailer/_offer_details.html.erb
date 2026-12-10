@@ -4,7 +4,7 @@
                 <% if offer.goal.present? %>
                   <p style="margin: 0 0 8px; line-height: 24px"><span style="font-weight: 600">Their goal:</span> <%= offer.goal %></p>
                   <p style="margin: 0 0 8px; line-height: 24px"><span style="font-weight: 600">How often:</span> <%= offer.how_often_label %></p>
-                  <p style="margin: 0 0 8px; line-height: 24px"><span style="font-weight: 600">How long:</span> <%= offer.how_long_label %> (you're looking for: <%= offer.pair_request.commitment_label %>)</p>
+                  <p style="margin: 0 0 8px; line-height: 24px"><span style="font-weight: 600">How long:</span> <%= offer.how_long_label %> (you're looking for: <%= offer.pair_request.kind_label.downcase %>, <%= offer.pair_request.commitment_label %>)</p>
                   <% if offer.offerer.profile_for_others[:level] %>
                     <p style="margin: 0 0 8px; line-height: 24px"><span style="font-weight: 600">Level:</span> <%= offer.offerer.profile_for_others[:level] %></p>
                   <% end %>

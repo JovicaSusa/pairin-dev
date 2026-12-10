@@ -82,7 +82,7 @@ export default function UserPairRequestCard({ request }) {
 
       {sharing && request.share_path && <ShareLink path={request.share_path} />}
 
-      <Badge className="mt-3 rounded-full border-black bg-green text-xs text-black">Partner · {request.commitment_label}</Badge>
+      <Badge className="mt-3 rounded-full border-black bg-green text-xs text-black">{request.kind_label} · {request.commitment_label}</Badge>
 
       {request.paused && (
         <Badge variant="neutral" className="ml-2 mt-3 rounded-full">

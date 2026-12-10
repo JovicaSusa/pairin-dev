@@ -29,6 +29,18 @@ RSpec.describe PairRequest, type: :model do
     end
   end
 
+  describe "kind" do
+    it "defaults to a learning partner search" do
+      expect(PairRequest.new.kind).to eq("learning")
+      expect(PairRequest.new.kind_label).to eq("Learning partner")
+    end
+
+    it "only accepts the listed kinds" do
+      expect(build(:pair_request, kind: "mock_interviews")).to be_valid
+      expect(build(:pair_request, kind: "mentoring").tap(&:validate).errors[:kind]).to be_present
+    end
+  end
+
   describe "#switch_on!" do
     it "works without weekly hours" do
       pair_request = create(:pair_request, paused_at: 1.hour.ago)

@@ -15,7 +15,7 @@ RSpec.describe "users pair requests", type: :system do
 
     expect(page).to have_content("AAA")
     expect(page).to have_content("BBB")
-    expect(page).to have_content("Partner · 1–3 months")
+    expect(page).to have_content("Learning partner · 1–3 months")
   end
 
   it "saves the chosen commitment" do
@@ -26,8 +26,20 @@ RSpec.describe "users pair requests", type: :system do
     select_option!("Commitment", "Open-ended")
     click_button "Post partner search"
 
-    expect(page).to have_content("Partner · Open-ended")
+    expect(page).to have_content("Learning partner · Open-ended")
     expect(PairRequest.find_by!(subject: "AAA")).to be_open_ended
+  end
+
+  it "saves the chosen kind of partner" do
+    visit new_users_pair_request_path
+
+    choose "Mock interview partner"
+    fill_in "Subject", with: "AAA"
+    fill_in "Description", with: "BBB"
+    click_button "Post partner search"
+
+    expect(page).to have_content("Mock interview partner · 1–3 months")
+    expect(PairRequest.find_by!(subject: "AAA")).to be_kind_mock_interviews
   end
 
   context "when details not provided" do

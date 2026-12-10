@@ -29,7 +29,7 @@ class PairRequests::OffersController < ApplicationController
     render inertia: 'PairRequests/Offers/New', props: {
       pairRequest: @pair_request.as_json(
         only: [:id, :subject, :description],
-        methods: [:commitment_label],
+        methods: [:commitment_label, :kind_label],
         include: { user: { only: [:name] } }
       ),
       applicationOptions: Offer.form_options,

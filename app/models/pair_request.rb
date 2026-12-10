@@ -21,6 +21,19 @@ class PairRequest < ApplicationRecord
 
   enum :commitment, COMMITMENTS.keys.index_with(&:itself), validate: true
 
+  # What the two people will do together. Every kind is mutual: one-sided help
+  # (mentoring, quick debugging) is deliberately not a kind.
+  KINDS = {
+    "learning" => { label: "Learning partner", hint: "Learn a language or topic together" },
+    "mock_interviews" => { label: "Mock interview partner", hint: "Take turns interviewing each other" },
+    "project" => { label: "Build a project together", hint: "One shared project with a goal" },
+    "skill_swap" => { label: "Skill swap", hint: "Each of you helps the other with something you know" },
+    "code_review" => { label: "Code review swap", hint: "Review each other's code every week" },
+    "accountability" => { label: "Accountability partner", hint: "Weekly goals and check-ins, no coding together" }
+  }.freeze
+
+  enum :kind, KINDS.keys.index_with(&:itself), validate: true, prefix: true
+
   validates :description, :subject, presence: true
 
   scope :switched_on, -> { where(paused_at: nil) }
@@ -42,12 +55,20 @@ class PairRequest < ApplicationRecord
     end
 
     def ransackable_attributes(auth_object=nil)
-      ["commitment"]
+      ["commitment", "kind"]
     end
   end
 
   def commitment_label
     COMMITMENTS.fetch(commitment)
+  end
+
+  def kind_label
+    KINDS.fetch(kind)[:label]
+  end
+
+  def self.kind_options
+    KINDS.map { |value, kind| { value:, label: kind[:label], hint: kind[:hint] } }
   end
 
   # Only adults have a public page, whatever the state of the search. Someone

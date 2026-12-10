@@ -20,7 +20,7 @@ RSpec.describe "apply to a partner search", type: :system do
     within('[role="dialog"]') do
       expect(page).to have_content("Apply to Maya")
       expect(page).to have_content(pair_request.description)
-      expect(page).to have_content("Maya is looking for: 1–3 months")
+      expect(page).to have_content("Maya is looking for: learning partner, 1–3 months")
       expect(page).not_to have_content("Your level")
     end
 

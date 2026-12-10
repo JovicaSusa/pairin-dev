@@ -15,7 +15,7 @@ export default function PairRequestCard({ pairRequest, currentUserId, onApply })
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <h3 className="text-xl">{pairRequest.subject}</h3>
 
-        <Badge className="w-fit shrink-0 rounded-full border-black bg-green text-xs text-black">Partner · {pairRequest.commitment_label}</Badge>
+        <Badge className="w-fit shrink-0 rounded-full border-black bg-green text-xs text-black">{pairRequest.kind_label} · {pairRequest.commitment_label}</Badge>
       </div>
 
       <ExpandableText className="mt-3 leading-relaxed text-black/65">{pairRequest.description}</ExpandableText>
