@@ -1,0 +1,183 @@
+<% content_for :title, "#{@page.title} - Pairin" %>
+<% content_for :description, @page.description %>
+<% content_for :og_image, "og-#{@page.kind}.png" %>
+<% cta_href = user_signed_in? ? new_users_pair_request_path(kind: @page.kind, ref: @page.ref) : new_user_registration_path(ref: @page.ref) %>
+<% cta_label = "Post your search" %>
+<% example = @page.example %>
+
+<script type="application/ld+json"><%== {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: @page.faqs.map { |faq| { "@type": "Question", name: faq[:q], acceptedAnswer: { "@type": "Answer", text: faq[:a] } } }
+}.to_json %></script>
+
+<%= render "blog/header" %>
+
+<main>
+  <%# HERO: this kind only, with a made-up example on the right (labelled) %>
+  <section class="px-6 md:px-16 lg:px-24 py-14 md:py-20 border-b-4 border-black bg-yellow-50 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+    <div>
+      <span class="inline-flex items-center gap-2 text-xs font-bold text-purple uppercase tracking-widest mb-3">
+        <%= kind_icon(@page.kind, css_class: "h-4 w-4") %>
+        <%= @page.label %>
+      </span>
+      <h1 class="font-display font-extrabold text-4xl md:text-6xl tracking-tight leading-tight mb-5"><%= @page.h1 %></h1>
+      <p class="text-gray-700 text-lg leading-relaxed mb-8"><%= @page.intro %></p>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="<%= cta_href %>"
+          class="inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-orange text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none"
+        >
+          <%= cta_label %> &rarr;
+        </a>
+        <a
+          href="#how-to-run-it"
+          class="inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none"
+        >
+          How to run it
+        </a>
+      </div>
+      <p class="mt-3 text-sm text-gray-600">Free to use. You talk first, and only commit if it's a good fit.</p>
+      <% if @page.show_count? %>
+        <p class="mt-4 text-sm font-bold"><%= @page.open_searches %> open <%= @page.label.downcase %> searches right now.</p>
+      <% else %>
+        <p class="mt-4 text-sm font-bold">New on Pairin: be one of the first to post a <%= @page.label.downcase %> search.</p>
+      <% end %>
+    </div>
+
+    <div class="relative" role="img" aria-label="Example: a <%= @page.label.downcase %> search and the first messages between two people. The people are made up.">
+      <div class="absolute -top-3 right-2 bg-yellow-50 text-black text-xs font-bold px-3 py-1.5 rounded-md border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] z-10">
+        Example
+      </div>
+
+      <div class="bg-white border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <p class="flex items-center gap-1.5 text-xs font-bold text-gray-600 uppercase tracking-widest mb-2">
+          <%= kind_icon(@page.kind, css_class: "h-3.5 w-3.5") %> <%= @page.label %>
+        </p>
+        <p class="font-display font-bold text-xl text-black mb-3 leading-snug"><%= example[:search] %></p>
+        <div class="flex gap-2 flex-wrap">
+          <% example[:tags].each do |tag| %>
+            <span class="bg-purple text-white text-xs font-bold px-2 py-1 rounded border border-black"><%= tag %></span>
+          <% end %>
+          <span class="bg-orange text-black text-xs font-bold px-2 py-1 rounded border border-black"><%= example[:commitment] %></span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 mt-5">
+        <% example[:messages].each_with_index do |(name, text), i| %>
+          <div class="<%= i.even? ? "self-start bg-yellow-50" : "self-end bg-white" %> max-w-[85%] border-2 border-black rounded-xl p-3.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+            <p class="font-display font-bold text-sm text-black mb-1"><%= name %></p>
+            <p class="text-sm text-gray-700 leading-relaxed"><%= text %></p>
+          </div>
+        <% end %>
+        <div class="self-center bg-green text-black text-sm font-bold px-4 py-2 rounded-md border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+          <%= example[:outcome] %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# WHO IT SUITS %>
+  <section class="px-6 md:px-16 lg:px-24 py-14 md:py-16 border-b-4 border-black bg-white">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-5">Who it suits</h2>
+    <ul class="grid gap-3 md:grid-cols-3">
+      <% @page.suits.each do |line| %>
+        <li class="flex items-start gap-2 text-gray-800 leading-relaxed">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green border-2 border-black"><%= kind_icon("check", css_class: "h-3.5 w-3.5") %></span>
+          <span><%= line %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <%# HOW TO RUN IT: the first sentence of each step is the key fact %>
+  <section id="how-to-run-it" class="px-6 md:px-16 lg:px-24 py-14 md:py-20 border-b-4 border-black bg-yellow-50">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">How to run it</h2>
+    <ol class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 list-none">
+      <% @page.steps.each_with_index do |step, i| %>
+        <% first, rest = step[:text].split(/(?<=\.)\s+/, 2) %>
+        <li class="bg-white border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-orange border-2 border-black font-display font-extrabold text-black mb-3"><%= i + 1 %></span>
+          <p class="font-bold text-black leading-snug"><%= first %></p>
+          <% if rest.present? || step[:link] %>
+            <p class="text-sm text-gray-600 leading-relaxed mt-1">
+              <%= rest %>
+              <% if step[:link] %>
+                <a href="<%= step[:link][:href] %>" target="_blank" rel="noopener" class="font-bold text-purple underline"><%= step[:link][:label] %></a>.
+              <% end %>
+            </p>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+    <p class="mt-8">
+      <a href="<%= cta_href %>" class="font-headline font-bold text-purple underline"><%= cta_label %> &rarr;</a>
+      <span class="text-sm text-gray-600">and choose "<%= @page.label %>".</span>
+    </p>
+  </section>
+
+  <%# HOW PAIRIN WORKS %>
+  <section class="px-6 md:px-16 lg:px-24 py-14 md:py-20 border-b-4 border-black bg-white">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">How Pairin works</h2>
+    <ol class="grid gap-4 md:grid-cols-3 list-none">
+      <% [
+        ["Post a search", "Say what you want to do, your level and how long you'd like to commit. Choose \"#{@page.label}\" as the kind."],
+        ["Talk first", "People apply, and you chat with them before anyone commits."],
+        ["Commit if it fits", "Become partners and get a private Workspace, with a short guide on how to start."]
+      ].each_with_index do |(heading, body), i| %>
+        <li class="border-2 border-black rounded-xl bg-yellow-50 p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <span class="font-display font-extrabold text-2xl text-purple"><%= i + 1 %></span>
+          <p class="font-bold mt-1"><%= heading %></p>
+          <p class="text-sm text-gray-600 mt-1"><%= body %></p>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+
+  <%# FAQ %>
+  <section class="px-6 md:px-16 lg:px-24 py-14 md:py-20 border-b-4 border-black bg-yellow-50">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">Questions, answered</h2>
+    <div class="flex flex-col gap-4 max-w-2xl">
+      <% @page.faqs.each do |faq| %>
+        <details class="group bg-white border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <summary class="font-display font-bold text-base text-black cursor-pointer list-none flex items-center justify-between gap-4">
+            <%= faq[:q] %>
+            <span class="text-xl leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+          </summary>
+          <p class="text-gray-600 text-sm leading-relaxed mt-3"><%= faq[:a] %></p>
+        </details>
+      <% end %>
+    </div>
+  </section>
+
+  <%# OTHER KINDS + HOME %>
+  <section class="px-6 md:px-16 lg:px-24 py-14 md:py-20 bg-white border-b-4 border-black">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">Other ways to pair on Pairin</h2>
+    <%# Learning partner has no page of its own: it's the home page. %>
+    <% learning = PairRequest::KINDS.fetch("learning") %>
+    <% other_ways = [{ kind: "learning", path: root_path, label: learning[:label], hint: learning[:hint] }] +
+         @page.others.map { |other| { kind: other.kind, path: other.path, label: other.label, hint: other.hint } } %>
+    <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 max-w-5xl list-none">
+      <% other_ways.each do |other| %>
+        <li>
+          <a href="<%= other[:path] %>" class="flex h-full items-start gap-3 bg-yellow-50 border-2 border-black rounded-xl p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-purple text-white border-2 border-black"><%= kind_icon(other[:kind]) %></span>
+            <span>
+              <span class="font-bold block"><%= other[:label] %></span>
+              <span class="block text-sm text-gray-600"><%= other[:hint] %></span>
+            </span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+    <p class="mt-8 text-sm">New to Pairin? <%= link_to "See how it works", root_path, class: "font-bold text-purple underline" %>.</p>
+    <a
+      href="<%= cta_href %>"
+      class="mt-6 inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-purple text-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none"
+    >
+      <%= cta_label %> &rarr;
+    </a>
+  </section>
+</main>
+
+<%= render "home/footer" %>
