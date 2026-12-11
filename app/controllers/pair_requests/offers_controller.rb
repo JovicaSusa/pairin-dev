@@ -17,6 +17,7 @@ class PairRequests::OffersController < ApplicationController
     render inertia: 'PairRequests/Offers/Index', props: {
       offers: ReceivedOfferResource.new(@offers),
       pairRequestId: @pair_request.id,
+      kindLabel: @pair_request.kind_label,
       commitmentLabel: @pair_request.commitment_label
     }
   end
