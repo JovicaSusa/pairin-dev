@@ -22,6 +22,15 @@ RSpec.describe "Conversations", type: :request do
 
       expect(props.dig("conversation", "messages").map { |m| m["body"] }).to eq(["Hi Maya!"])
     end
+
+    it "comes with what kind of partner the search is looking for" do
+      search.update!(kind: "code_review")
+      sign_in(applicant)
+
+      get conversation_path(offer)
+
+      expect(props.dig("conversation", "search")).to include("kind_label" => "Code review swap")
+    end
   end
 
   describe "before the poster replies" do
