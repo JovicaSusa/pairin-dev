@@ -28,6 +28,7 @@ class Users::PairRequestsController < ApplicationController
         id: @pair_request.id,
         subject: @pair_request.subject,
         description: @pair_request.description,
+        kind: @pair_request.kind,
         commitment: @pair_request.commitment,
         taggings: @pair_request.taggings.includes(:tag).map { |tagging| { id: tagging.id, name: tagging.tag.name } }
       }
@@ -77,6 +78,7 @@ class Users::PairRequestsController < ApplicationController
   def form_props
     {
       tags: TagResource.new(Tag.select(:id, :name)),
+      kinds: PairRequest.kind_options,
       commitments: PairRequest::COMMITMENTS.map { |value, label| { value:, label: } }
     }
   end
@@ -86,6 +88,7 @@ class Users::PairRequestsController < ApplicationController
       .permit(
         :subject,
         :description,
+        :kind,
         :commitment,
         # An id from another search's tagging raises RecordNotFound, so it can't be touched.
         taggings_attributes: [:id, :_destroy, tag_attributes: [:name]]

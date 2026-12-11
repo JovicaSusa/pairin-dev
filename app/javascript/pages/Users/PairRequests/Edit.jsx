@@ -2,9 +2,10 @@ import { useForm, Head } from '@inertiajs/react';
 import PageHeader from "@/components/PageHeader";
 import PairRequestForm from "./Form";
 
-export default function Edit({ pairRequest, tags, commitments }) {
+export default function Edit({ pairRequest, tags, kinds, commitments }) {
   const { data, setData, patch, processing, errors } = useForm({
     subject: pairRequest.subject,
+    kind: pairRequest.kind,
     commitment: pairRequest.commitment,
     description: pairRequest.description,
     taggings_attributes: pairRequest.taggings.map(({ id, name }) => ({ id, tag_attributes: { name } }))
@@ -31,6 +32,7 @@ export default function Edit({ pairRequest, tags, commitments }) {
         errors={errors}
         processing={processing}
         tags={tags}
+        kinds={kinds}
         commitments={commitments}
         onSubmit={handleSubmit}
         submitLabel="Save changes"

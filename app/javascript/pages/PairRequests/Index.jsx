@@ -12,7 +12,7 @@ export default function Index({ pairRequests, filterOptions, filters, applicatio
   const { auth } = usePage().props;
   const currentUser = auth.user;
 
-  const { tags, commitments, userLevels, languages } = filterOptions;
+  const { tags, kinds, commitments, userLevels, languages } = filterOptions;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [applyingTo, setApplyingTo] = useState(null);
   const closeDrawer = useCallback(() => setApplyingTo(null), []);
@@ -46,6 +46,7 @@ export default function Index({ pairRequests, filterOptions, filters, applicatio
       <aside className={`rounded-2xl border-2 border-black bg-white p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] lg:block ${filtersOpen ? "" : "hidden"}`}>
         <FilterForm
           tags={tags}
+          kinds={kinds}
           commitments={commitments}
           userLevels={userLevels}
           languages={languages}

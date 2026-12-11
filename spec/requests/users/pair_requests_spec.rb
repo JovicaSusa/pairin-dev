@@ -22,6 +22,20 @@ RSpec.describe "Users::PairRequests", type: :request do
       expect(Period.where(periodable: poster.pair_requests.last)).to be_empty
     end
 
+    it "saves the kind of partner, defaulting to learning partner" do
+      post users_pair_requests_path, params: params.merge(kind: "mock_interviews")
+      expect(poster.pair_requests.last.kind).to eq("mock_interviews")
+
+      post users_pair_requests_path, params: params
+      expect(poster.pair_requests.last.kind).to eq("learning")
+    end
+
+    it "refuses a kind that isn't listed" do
+      expect { post users_pair_requests_path, params: params.merge(kind: "mentoring") }.not_to change(PairRequest, :count)
+
+      expect(session[:inertia_errors]).to include(:kind)
+    end
+
     it "refuses a search with no subject" do
       expect { post users_pair_requests_path, params: params.merge(subject: "") }.not_to change(PairRequest, :count)
 
@@ -41,17 +55,18 @@ RSpec.describe "Users::PairRequests", type: :request do
       get edit_users_pair_request_path(pair_request)
 
       expect(response).to have_http_status(:ok)
-      expect(props["pairRequest"]).to include("subject" => "Learn Rust", "description" => "Ownership", "commitment" => "few_weeks")
+      expect(props["pairRequest"]).to include("subject" => "Learn Rust", "description" => "Ownership", "commitment" => "few_weeks", "kind" => "learning")
+      expect(props["kinds"].map { |kind| kind["value"] }).to eq(PairRequest::KINDS.keys)
       expect(props["pairRequest"]["taggings"]).to eq([{ "id" => rust_tagging.id, "name" => "rust" }])
     end
 
     it "saves the changes and keeps the share link" do
       token = pair_request.share_token
 
-      patch users_pair_request_path(pair_request), params: { subject: "Learn Go", description: "Goroutines", commitment: "open_ended" }
+      patch users_pair_request_path(pair_request), params: { subject: "Learn Go", description: "Goroutines", commitment: "open_ended", kind: "project" }
 
       expect(response).to redirect_to(users_pair_requests_path)
-      expect(pair_request.reload).to have_attributes(subject: "Learn Go", description: "Goroutines", commitment: "open_ended", share_token: token)
+      expect(pair_request.reload).to have_attributes(subject: "Learn Go", description: "Goroutines", commitment: "open_ended", kind: "project", share_token: token)
     end
 
     it "removes and adds tags" do

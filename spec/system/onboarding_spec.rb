@@ -76,7 +76,7 @@ RSpec.describe "onboarding", type: :system do
     click_button "Find me a partner"
 
     expect(page).to have_content("Your partner search is live!")
-    expect(page).to have_content("Partner · Open-ended")
+    expect(page).to have_content("Learning partner · Open-ended")
     expect(page).to have_content("People looking for the same thing")
     expect(page).to have_content("Python buddy wanted")
     expect(user.reload.pair_requests.sole).to have_attributes(description: "Finish a course", commitment: "open_ended")

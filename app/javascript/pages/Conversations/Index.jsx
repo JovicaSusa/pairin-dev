@@ -65,7 +65,7 @@ function ApplicationAnswers({ conversation }) {
     [isPoster ? "Their goal" : "Your goal", application.goal],
     ["How often", application.how_often_label],
     ["How long", application.how_long_label],
-    [isPoster ? "You're looking for" : `${other.name} is looking for`, search.commitment_label],
+    [isPoster ? "You're looking for" : `${other.name} is looking for`, `${search.kind_label} · ${search.commitment_label}`],
   ];
   if (isPoster && other.level) rows.push(["Level", other.level]);
 

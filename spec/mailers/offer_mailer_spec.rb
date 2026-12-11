@@ -10,7 +10,7 @@ RSpec.describe OfferMailer, type: :mailer do
     let(:mail) { described_class.with(offer:).offer_received_email }
 
     it "shows the answers and level, next to the search's commitment" do
-      pair_request.update!(commitment: "open_ended")
+      pair_request.update!(commitment: "open_ended", kind: "mock_interviews")
       offer.update!(goal: "Finish a course", how_often: "twice_a_week", how_long: "few_weeks")
       offerer.update!(level: "competent")
       body = mail.body.encoded
@@ -19,6 +19,7 @@ RSpec.describe OfferMailer, type: :mailer do
       expect(body).to include("Twice a week")
       expect(body).to include("A few weeks")
       expect(body).to include("Open-ended")
+      expect(body).to include("mock interview partner")
       expect(body).to include("Competent")
     end
 

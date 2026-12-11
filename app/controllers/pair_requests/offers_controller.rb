@@ -17,6 +17,7 @@ class PairRequests::OffersController < ApplicationController
     render inertia: 'PairRequests/Offers/Index', props: {
       offers: ReceivedOfferResource.new(@offers),
       pairRequestId: @pair_request.id,
+      kindLabel: @pair_request.kind_label,
       commitmentLabel: @pair_request.commitment_label
     }
   end
@@ -29,7 +30,7 @@ class PairRequests::OffersController < ApplicationController
     render inertia: 'PairRequests/Offers/New', props: {
       pairRequest: @pair_request.as_json(
         only: [:id, :subject, :description],
-        methods: [:commitment_label],
+        methods: [:commitment_label, :kind_label],
         include: { user: { only: [:name] } }
       ),
       applicationOptions: Offer.form_options,

@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-export default function FilterForm({ tags, commitments, userLevels, languages, filters = {}, onSubmit }) {
+export default function FilterForm({ tags, kinds, commitments, userLevels, languages, filters = {}, onSubmit }) {
   const [form, setForm] = useState({
     tags_name_eq: filters.tags_name_eq || "",
+    kind_eq: filters.kind_eq || "",
     commitment_eq: filters.commitment_eq || "",
     user_level_eq: filters.user_level_eq || "",
     user_language_eq: filters.user_language_eq || "",
@@ -37,6 +38,20 @@ export default function FilterForm({ tags, commitments, userLevels, languages, f
           <SelectContent>
             {tags.map((tag) => (
               <SelectItem key={tag.id} value={tag.name}>{tag.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div>
+        <Label htmlFor="filter_kind" className="block mb-1">Kind of partner</Label>
+        <Select value={form.kind_eq} onValueChange={(val) => handleSelectChange("kind_eq", val)}>
+          <SelectTrigger id="filter_kind" className="w-full">
+            <SelectValue placeholder="Select kind" />
+          </SelectTrigger>
+          <SelectContent>
+            {kinds.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
             ))}
           </SelectContent>
         </Select>

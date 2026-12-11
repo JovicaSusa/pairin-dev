@@ -29,6 +29,16 @@ RSpec.describe "Shareable partner search links", type: :request do
       expect(response.body).to include("Python buddy", "Work through a course", "Open-ended", "python", "Maya", "Competent", "Apply to Maya")
     end
 
+    it "says what kind of partner the poster is looking for" do
+      search.update!(kind: "code_review")
+
+      get public_search_path(token:)
+
+      expect(response.body).to include("Looking for:", "Code review swap")
+      expect(response.body).not_to include("Looking for a learning partner")
+      expect(Nokogiri::HTML(response.body).at("h1").previous_element.text).to eq("Code review swap")
+    end
+
     it "explains how Pairin works" do
       get public_search_path(token:)
 
