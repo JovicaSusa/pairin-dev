@@ -9,6 +9,26 @@ RSpec.describe "workspaces", type: :system do
     offer.propose_partnership!(by: partner)
   end
 
+  it "shows the How to start guide, which each person can hide and reopen" do
+    search.update!(kind: "mock_interviews")
+    partnership = offer.accept_proposal!(by: poster)
+    sign_in(poster)
+    visit partner_path(partnership)
+
+    expect(page).to have_content("How to start: mock interviews")
+    expect(page).to have_link("Grind 75 is a free list to pick from", href: "https://www.techinterviewhandbook.org/grind75")
+
+    click_button "Hide"
+    expect(page).not_to have_content("Book a 1-hour call")
+    expect(page).to have_button("How to start: mock interviews")
+
+    visit partner_path(partnership)
+    expect(page).not_to have_content("Book a 1-hour call")
+
+    click_button "How to start: mock interviews"
+    expect(page).to have_content("Book a 1-hour call")
+  end
+
   it "opens from accepting a proposal on an overview, with the chat a tap away" do
     sign_in(poster)
     visit conversation_path(offer)

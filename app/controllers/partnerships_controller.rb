@@ -41,6 +41,7 @@ class PartnershipsController < ApplicationController
         unread: offer.unread_messages_for(current_user).count,
         sessions: sessions_summary(partnership),
         resources: resources_summary(partnership),
+        guide: guide_props(partnership),
         last_message: last_message && {
           body: last_message.body.truncate(LAST_MESSAGE_LENGTH),
           mine: last_message.sender_id == current_user.id
@@ -71,6 +72,14 @@ class PartnershipsController < ApplicationController
     else
       redirect_to partner_path(partnership), inertia: { errors: partnership.errors.to_hash(true) }
     end
+  end
+
+  # Opening or hiding the "How to start" card, for this person only.
+  def guide
+    partnership = partnerships.find(params[:id])
+    partnership.choose_guide!(current_user, open: ActiveModel::Type::Boolean.new.cast(params[:open]))
+
+    redirect_to partner_path(partnership)
   end
 
   def end_partnership
@@ -109,5 +118,13 @@ class PartnershipsController < ApplicationController
     latest = links.order(:created_at, :id).last
 
     { count: links.count, latest: latest&.host }
+  end
+
+  # Ended partnerships don't need a guide on how to start.
+  def guide_props(partnership)
+    return if partnership.ended?
+
+    guide = partnership.starter_guide
+    { title: guide.title, steps: guide.steps, open: partnership.guide_open_for?(current_user) }
   end
 end

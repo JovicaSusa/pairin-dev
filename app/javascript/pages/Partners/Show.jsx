@@ -1,6 +1,6 @@
-import { Link, useForm } from "@inertiajs/react";
+import { Link, router, useForm } from "@inertiajs/react";
 import { useState } from "react";
-import { CalendarClock, CalendarPlus, Check, Link2, Lock, MessageSquare, Video } from "lucide-react";
+import { CalendarClock, CalendarPlus, Check, ChevronDown, Compass, Link2, Lock, MessageSquare, Video, X } from "lucide-react";
 import { TAP_AREA } from "@/components/ConversationParts";
 import SessionTime from "@/components/SessionTime";
 import WorkspaceFrame, { Goal } from "@/components/WorkspaceFrame";
@@ -229,6 +229,61 @@ function Commitments({ partnership }) {
   );
 }
 
+// "How to start" for this kind of partnership (#277). Open in week 1, a slim
+// bar after; each person can hide or reopen it for themselves.
+function StarterGuide({ partnership }) {
+  const { guide } = partnership;
+  const [open, setOpen] = useState(guide.open);
+
+  const choose = (value) => {
+    setOpen(value);
+    router.patch(`/partners/${partnership.id}/guide`, { open: value }, { preserveScroll: true, preserveState: true });
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => choose(true)}
+        className="mb-4 flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border-2 border-black bg-yellow-50 px-4 py-2 text-left md:mb-6"
+      >
+        <span className="flex items-center gap-1.5 text-sm font-bold">
+          <Compass className="h-4 w-4 shrink-0" />
+          {guide.title}
+        </span>
+        <span className="flex shrink-0 items-center gap-1 text-xs font-bold underline">Show <ChevronDown className="h-4 w-4" /></span>
+      </button>
+    );
+  }
+
+  return (
+    <section aria-label={guide.title} className={`mb-4 bg-yellow-50 p-4 md:mb-6 md:p-5 ${PANEL}`}>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <h2 className="flex items-center gap-1.5 text-base font-bold md:text-lg">
+          <Compass className="h-4 w-4 shrink-0 md:h-5 md:w-5" />
+          {guide.title}
+        </h2>
+        <button type="button" onClick={() => choose(false)} className={`flex shrink-0 items-center gap-1 text-xs font-bold underline ${TAP_AREA}`}>
+          Hide <X className="h-4 w-4" />
+        </button>
+      </div>
+      <ol className="list-decimal space-y-1.5 pl-5 text-sm">
+        {guide.steps.map((step) => (
+          <li key={step.text}>
+            {step.text}
+            {step.link && (
+              <>
+                {" "}
+                <a href={step.link.href} target="_blank" rel="noopener noreferrer" className="font-bold underline">{step.link.label}</a>.
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 // The Workspace overview: tiles that each open a space of their own (#241).
 export default function Show({ partnership }) {
   const name = partnership.conversation.other.name;
@@ -241,6 +296,8 @@ export default function Show({ partnership }) {
           <b>{partnership.ended_by_viewer ? "You ended this partnership." : "This partnership has ended."} You can still read it.</b>
         </div>
       )}
+
+      {partnership.guide && <StarterGuide partnership={partnership} />}
 
       <div className="mb-4 md:mb-6">
         <Goal key={partnership.goal ?? ""} partnership={partnership} />
