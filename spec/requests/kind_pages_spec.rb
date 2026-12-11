@@ -29,6 +29,14 @@ RSpec.describe "Kind pages", type: :request do
       expect(links).to include(*page.others.map(&:path), "/")
       expect(links).not_to include(page.path)
     end
+
+    it "lists Learning partner, linking home, with the other kinds on #{page.path}" do
+      get page.path
+
+      section = Nokogiri::HTML(response.body).css("section").find { |s| s.text.include?("Other ways to pair") }
+      expect(section.css("li a").map { |a| a["href"] }).to eq(["/"] + page.others.map(&:path))
+      expect(section.text).to include(PairRequest::KINDS["learning"][:label])
+    end
   end
 
   it "shows a made-up example, a share image, icons, a footer and a Login link" do
