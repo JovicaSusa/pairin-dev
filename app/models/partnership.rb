@@ -76,8 +76,11 @@ class Partnership < ApplicationRecord
     end
   end
 
+  # Locked so two partners choosing at once don't overwrite each other's entry.
   def choose_guide!(user, open:)
-    update!(guide_choices: guide_choices.merge(user.id.to_s => open ? "open" : "hidden"))
+    with_lock do
+      update!(guide_choices: guide_choices.merge(user.id.to_s => open ? "open" : "hidden"))
+    end
   end
 
   # How many whole weeks it has run: week 1's check-in goes out after 7 days.
