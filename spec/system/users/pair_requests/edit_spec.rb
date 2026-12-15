@@ -25,7 +25,7 @@ RSpec.describe "editing a partner search", type: :system do
     expect(page).to have_content("Partner search updated")
     expect(page).to have_content("Learn Go")
     expect(page).to have_content("Goroutines and channels")
-    expect(page).to have_content("Partner · Open-ended")
+    expect(page).to have_content("Learning partner · Open-ended")
     expect(pair_request.reload.tags.map(&:name)).to eq(["go"])
   end
 

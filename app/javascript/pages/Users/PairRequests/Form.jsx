@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 // The fields of a partner search, shared by New and Edit. The parent owns the
 // useForm state; `data` and `setData` come straight from it.
-export default function PairRequestForm({ data, setData, errors, processing, tags, commitments, onSubmit, submitLabel, processingLabel }) {
+export default function PairRequestForm({ data, setData, errors, processing, tags, kinds, commitments, onSubmit, submitLabel, processingLabel }) {
   const addTag = () => {
     setData('taggings_attributes', [...data.taggings_attributes, { tag_attributes: { name: '' } }]);
   };
@@ -34,6 +34,32 @@ export default function PairRequestForm({ data, setData, errors, processing, tag
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col items-stretch">
+      <fieldset className="pair_request_kind mb-6">
+        <legend className="mb-2 text-sm font-bold">What kind of partner?</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {kinds.map(({ value, label, hint }) => (
+            <label
+              key={value}
+              className={`flex cursor-pointer items-start gap-2 rounded-xl border-2 border-black p-3 ${data.kind === value ? "bg-purple text-white" : "bg-white"}`}
+            >
+              <input
+                type="radio"
+                name="kind"
+                value={value}
+                checked={data.kind === value}
+                onChange={() => setData('kind', value)}
+                className="mt-1"
+              />
+              <span>
+                <span className="block text-sm font-bold">{label}</span>
+                <span className={`block text-xs ${data.kind === value ? "text-white" : "text-black/65"}`}>{hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {errors.kind && <div className="text-red font-bold mt-1 text-sm">{errors.kind}</div>}
+      </fieldset>
+
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="pair_request_subject w-full md:w-2/3">
           <Label htmlFor="subject" className="block mb-1">Subject</Label>
