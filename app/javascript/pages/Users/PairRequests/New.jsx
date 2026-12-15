@@ -2,10 +2,10 @@ import { useForm, Head } from '@inertiajs/react';
 import PageHeader from "@/components/PageHeader";
 import PairRequestForm from "./Form";
 
-export default function New({ tags, kinds, commitments }) {
+export default function New({ tags, kinds, commitments, kind }) {
   const { data, setData, post, processing, errors } = useForm({
     subject: '',
-    kind: 'learning',
+    kind: kind || 'learning',
     commitment: 'one_to_three_months',
     description: '',
     taggings_attributes: [{ tag_attributes: { name: '' } }]
