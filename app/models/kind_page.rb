@@ -7,6 +7,7 @@ class KindPage
 
   PAGES = {
     "mock_interviews" => {
+      short_name: "Mock interviews",
       example: {
         search: "React interview prep", tags: ["React", "JavaScript"], commitment: "A few weeks",
         messages: [["Priya", "I'm preparing for frontend roles too. Want to do two rounds a week?"], ["Tom", "Yes. Tuesday at 7? You interview me first, I'll pick a question for you."]],
@@ -29,6 +30,7 @@ class KindPage
       ]
     },
     "code_review" => {
+      short_name: "Code review",
       example: {
         search: "Swap reviews on our side projects", tags: ["Python", "Django"], commitment: "1–3 months",
         messages: [["Lena", "Sent you my first PR: search filters, about 90 lines. Mostly unsure about the query."], ["Omar", "On it tonight. Mine's the login form, feel free to be picky."]],
@@ -51,6 +53,7 @@ class KindPage
       ]
     },
     "accountability" => {
+      short_name: "Accountability",
       example: {
         search: "Weekly goals while learning JavaScript", tags: ["JavaScript"], commitment: "Open-ended",
         messages: [["Mia", "This week: finish the arrays chapter and two practice problems."], ["Ben", "Mine: deploy my portfolio. Check in Friday evening?"]],
@@ -73,6 +76,7 @@ class KindPage
       ]
     },
     "skill_swap" => {
+      short_name: "Skill swap",
       example: {
         search: "My Rails for your AI coding tools", tags: ["Rails", "AI"], commitment: "A few weeks",
         messages: [["Ana", "I can help with Rails. I'd love to learn how you use AI tools day to day."], ["Kai", "Deal. First half on your app, second half on my setup?"]],
@@ -95,6 +99,7 @@ class KindPage
       ]
     },
     "project" => {
+      short_name: "Projects",
       example: {
         search: "Build a habit tracker in React", tags: ["React", "Node.js"], commitment: "1–3 months",
         messages: [["Sam", "Shall we keep version one to 4 features and ship in 5 weeks?"], ["Noor", "Yes. I'll set up the repo tonight and add you."]],
@@ -139,6 +144,7 @@ class KindPage
   def suits = @page[:suits]
   def faqs = @page[:faqs] + [FREE_FAQ]
   def example = @page[:example]
+  def short_name = @page[:short_name]
   def label = PairRequest::KINDS.fetch(kind)[:label]
   def hint = PairRequest::KINDS.fetch(kind)[:hint]
   def steps = StarterGuide.new(kind).steps
