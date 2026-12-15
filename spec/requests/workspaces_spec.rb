@@ -108,6 +108,66 @@ RSpec.describe "Workspaces", type: :request do
     end
   end
 
+  describe "the How to start guide" do
+    it "is open in week 1, for the search's kind" do
+      search.update!(kind: "mock_interviews")
+      sign_in(poster)
+
+      get partner_path(partnership)
+
+      guide = props.dig("partnership", "guide")
+      expect(guide).to include("title" => "How to start: mock interviews", "open" => true)
+      expect(guide["steps"].first["text"]).to start_with("Book a 1-hour call.")
+      expect(guide["steps"].filter_map { |step| step.dig("link", "href") }).to include("https://www.techinterviewhandbook.org/grind75")
+    end
+
+    it "is collapsed from week 2, and searches without a kind get the learning guide" do
+      sign_in(poster)
+
+      travel_to(partnership.created_at + 7.days + 1.minute) do
+        get partner_path(partnership)
+
+        expect(props.dig("partnership", "guide")).to include("title" => "How to start: learning together", "open" => false)
+      end
+    end
+
+    it "remembers each person's own choice" do
+      sign_in(poster)
+      patch guide_partner_path(partnership), params: { open: false }
+      expect(response).to redirect_to(partner_path(partnership))
+
+      get partner_path(partnership)
+      expect(props.dig("partnership", "guide", "open")).to be(false)
+
+      sign_in(partner)
+      get partner_path(partnership)
+      expect(props.dig("partnership", "guide", "open")).to be(true)
+
+      travel_to(partnership.created_at + 21.days) do
+        patch guide_partner_path(partnership), params: { open: true }
+        get partner_path(partnership)
+        expect(props.dig("partnership", "guide", "open")).to be(true)
+      end
+    end
+
+    it "isn't shown once the partnership has ended" do
+      partnership.end!(by: poster)
+      sign_in(poster)
+
+      get partner_path(partnership)
+
+      expect(props.dig("partnership", "guide")).to be_nil
+    end
+
+    it "can't be changed by someone outside the partnership" do
+      sign_in(create(:user))
+
+      patch guide_partner_path(partnership), params: { open: false }
+
+      expect(partnership.reload.guide_choices).to eq({})
+    end
+  end
+
   describe "the Chat page" do
     it "marks the chat read when opened" do
       offer.post_message(partner, "Are you there?")
