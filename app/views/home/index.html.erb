@@ -55,6 +55,9 @@
     <nav class="flex-col flex-grow mt-4 hidden peer-checked/nav:flex md:flex md:justify-end md:flex-row">
       <ul class="space-y-2 list-none lg:space-y-0 lg:items-center lg:inline-flex">
         <li>
+          <%= link_to "Blog", blog_path, class: "px-2 lg:px-6 py-6 text-sm border-b-2 border-transparent leading-[22px] md:px-3 text-black" %>
+        </li>
+        <li>
           <a href="/users/sign_in" class="px-2 lg:px-6 py-6 text-sm border-b-2 border-transparent leading-[22px] md:px-3 text-black">
             Login
           </a>
@@ -361,6 +364,34 @@
     <% end %>
   </div>
 </section>
+
+<%# BLOG — the latest posts, so new ones get seen from the home page %>
+<% latest_posts = BlogPost.all.first(3) %>
+<% if latest_posts.any? %>
+  <section id="blog" class="px-6 md:px-16 lg:px-24 py-16 md:py-24 bg-yellow-50 border-b-4 border-black">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold text-purple uppercase tracking-widest block mb-3">From the blog</span>
+        <h2 class="font-display font-extrabold text-4xl md:text-5xl tracking-tight leading-none">
+          Guides for learning with a partner
+        </h2>
+      </div>
+      <%= link_to "All posts →", blog_path, class: "font-bold text-purple underline underline-offset-2" %>
+    </div>
+
+    <ul class="grid grid-cols-1 md:grid-cols-3 gap-5 list-none">
+      <% latest_posts.each do |post| %>
+        <li>
+          <a href="<%= blog_post_path(post) %>" class="block h-full bg-white border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5">
+            <time datetime="<%= post.date.iso8601 %>" class="text-gray-500 text-xs block mb-2"><%= post.date.strftime("%B %-d, %Y") %></time>
+            <span class="font-display font-bold text-lg leading-snug block mb-2"><%= post.title %></span>
+            <span class="text-gray-600 text-sm leading-relaxed"><%= post.description %></span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
 
 <%# CTA %>
 <section class="px-6 md:px-16 lg:px-24 py-16 md:py-24 bg-black border-b-4 border-black grid md:grid-cols-2 gap-12 md:gap-20 items-center">
