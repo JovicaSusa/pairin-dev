@@ -57,4 +57,6 @@ A regular partnership needs a few things settled before the first session. Most 
 
 You don't need a perfect plan. Find someone at about your level who's preparing at the same time, agree on a weekly slot, and book the first hour. After a month you'll have done four or five practice interviews, about the number where interviewing.io saw pass rates jump, and the real thing won't be the first time someone has watched you solve a problem.
 
+Once you have someone, here's [how to run a mock interview with a partner](/blog/how-to-run-a-mock-interview): the 30-minute swap, what the interviewer does, and how to give feedback that helps.
+
 If you don't have a friend preparing right now, you can [post a mock interview partner search on Pairin](/mock-interview-partner). Say what you're preparing for and when, and talk to the people who apply before you commit.
