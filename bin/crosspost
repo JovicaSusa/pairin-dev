@@ -1,0 +1,96 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Makes a copy of a blog post to paste on another site, like dev.to or
+# CoderLegion:
+#
+#   bin/crosspost <slug> <site> [--tags a,b,c] [--no-check]
+#   bin/crosspost driver-navigator-pair-programming devto --tags pairprogramming,beginners
+#
+# It writes docs/blog/<site>/<slug>.md from content/blog/<slug>.md:
+# - drops the front matter (dev.to gets its own header instead, with the
+#   canonical URL pointing back to pairin.dev)
+# - makes Pairin links absolute and adds utm_source=<site>, keeping any
+#   query (like ?ref=...) and #anchor they already have
+# - adds an "Originally published on the Pairin blog" line
+# - opens each Pairin link and reports its status, unless --no-check
+
+require "net/http"
+require "optparse"
+require "uri"
+require "yaml"
+require "date"
+require "fileutils"
+require "json"
+
+HOST = "https://pairin.dev"
+ROOT = File.expand_path("..", __dir__)
+
+# A Pairin link with utm_source added: "&" when it already has a query.
+def tracked(path_or_url, site)
+  uri = URI.join("#{HOST}/", path_or_url)
+  params = URI.decode_www_form(uri.query.to_s).reject { |key, _| key == "utm_source" }
+  uri.query = URI.encode_www_form(params + [["utm_source", site]])
+  uri.to_s
+end
+
+def pairin_link?(target)
+  target.start_with?("/") || target.start_with?("#{HOST}/") || target == HOST
+end
+
+def check(url)
+  response = Net::HTTP.get_response(URI(url))
+  response.code
+rescue StandardError => e
+  e.class.name
+end
+
+if $PROGRAM_NAME == __FILE__
+  options = { check: true, tags: nil }
+  parser = OptionParser.new do |opts|
+    opts.banner = "Usage: bin/crosspost <slug> <site> [--tags a,b,c] [--no-check]"
+    opts.on("--tags TAGS", "dev.to tags, comma-separated (at most 4)") { |tags| options[:tags] = tags }
+    opts.on("--[no-]check", "Open each Pairin link (default: on)") { |value| options[:check] = value }
+  end
+  parser.parse!
+  slug, site = ARGV
+  abort parser.banner unless slug && site&.match?(/\A[a-z0-9-]+\z/)
+
+  source = File.join(ROOT, "content/blog/#{slug}.md")
+  abort "No post at #{source}" unless File.exist?(source)
+
+  match = File.read(source).match(/\A---\s*\n(?<yaml>.*?)\n---\s*\n(?<body>.*)\z/m)
+  abort "#{source} has no front matter" unless match
+
+  data = YAML.safe_load(match[:yaml], permitted_classes: [Date])
+  canonical = "#{HOST}/blog/#{slug}"
+
+  # Markdown links only: [text](target "optional title").
+  body = match[:body].gsub(/\]\((?<target>[^)\s]+)(?<title>\s+"[^"]*")?\)/) do
+    target = Regexp.last_match[:target]
+    pairin_link?(target) ? "](#{tracked(target, site)}#{Regexp.last_match[:title]})" : Regexp.last_match[0]
+  end
+  body = body.rstrip + "\n\n---\n\n*Originally published on the [Pairin blog](#{tracked(canonical, site)}).*\n"
+
+  if site == "devto"
+    # One line per field, as dev.to's editor expects. Text fields are quoted
+    # (JSON strings are valid YAML) so a colon in a title can't break it.
+    header = [
+      "title: #{data.fetch('title').to_json}",
+      "published: false",
+      "description: #{data.fetch('description').to_json}",
+      "tags: #{options[:tags]}",
+      "canonical_url: #{canonical}"
+    ]
+    body = "---\n#{header.join("\n")}\n---\n\n#{body}"
+  end
+
+  out = File.join(ROOT, "docs/blog/#{site}/#{slug}.md")
+  FileUtils.mkdir_p(File.dirname(out))
+  File.write(out, body)
+  puts "Wrote #{out.delete_prefix("#{ROOT}/")}"
+  puts "Title: #{data.fetch('title')}" unless site == "devto"
+
+  links = body.scan(/\]\((#{Regexp.escape(HOST)}[^)\s]*)/).flatten.uniq
+  links.each { |url| puts "#{options[:check] ? check(url) : '-'} #{url}" }
+end
