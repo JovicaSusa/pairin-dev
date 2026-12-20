@@ -65,4 +65,4 @@ Most partnerships don't end with a decision. They fade: a missed week, then anot
 
 Finding a coding buddy takes a post. Keeping one takes a quick conversation before you start, a fixed time each week and a small plan you both check. None of that needs special tools, just two people who agree on it.
 
-If you'd like help with the first part, that's what [Pairin](/) is for. You post what you want to learn, talk to the people who apply, and only commit once it feels like a good fit. Then you get a private space to keep going, with a short check-in each week. Wherever you find your buddy, the habits above are what make it last.
+If you'd like help with the first part, that's what [Pairin](/users/sign_up?ref=blog-how-to-find-a-coding-buddy-end) is for. You post what you want to learn, talk to the people who apply, and only commit once it feels like a good fit. Then you get a private space to keep going, with a short check-in each week. Wherever you find your buddy, the habits above are what make it last.

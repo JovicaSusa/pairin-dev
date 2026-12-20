@@ -82,4 +82,4 @@ It closes things kindly, and it frees both of you to find someone who does fit.
 
 Choosing a coding partner comes down to a similar level, time that overlaps, a shared goal, and someone who turns up. Seven questions and one trial session will tell you most of that before either of you has committed to anything. That's much easier than finding out a month in.
 
-If you're looking for someone, [Pairin](/) is built around exactly this step: you post what you want to learn, talk to the people who apply, and commit only when it feels like a good fit.
+If you're looking for someone, [Pairin](/users/sign_up?ref=blog-how-to-choose-a-coding-partner-end) is built around exactly this step: you post what you want to learn, talk to the people who apply, and commit only when it feels like a good fit.

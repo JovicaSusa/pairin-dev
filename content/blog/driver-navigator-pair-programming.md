@@ -69,4 +69,4 @@ This is close to strong-style pairing, where the person with the idea isn't allo
 
 The roles are simple. One person types and handles the step in front of them, and the other keeps an eye on the bigger picture. What makes it work is everything around them: a tiny goal you both agree on, a navigator who asks before fixing, a driver who thinks out loud, and swapping often enough that nobody drifts off.
 
-The hardest part is often having someone to try it with. If you don't have a partner yet, our guide on [how to find a coding buddy](/blog/how-to-find-a-coding-buddy) covers where to look, and [Pairin](/) is built for that step: you post what you want to learn, talk to the people who apply, and commit only when it feels like a good fit.
+The hardest part is often having someone to try it with. If you don't have a partner yet, our guide on [how to find a coding buddy](/blog/how-to-find-a-coding-buddy) covers where to look, and [Pairin](/users/sign_up?ref=blog-driver-navigator-pair-programming-end) is built for that step: you post what you want to learn, talk to the people who apply, and commit only when it feels like a good fit.
