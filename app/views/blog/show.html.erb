@@ -26,10 +26,17 @@
       </p>
     </header>
 
+    <% before_prompt, after_prompt = @post.html_parts %>
     <div class="blog-prose blog-prose-lg max-w-none">
-      <%= @post.html %>
+      <%= before_prompt %>
     </div>
+    <% if after_prompt %>
+      <%= render "blog/inline_cta", post: @post %>
+      <div class="blog-prose blog-prose-lg max-w-none">
+        <%= after_prompt %>
+      </div>
+    <% end %>
   </article>
 
-  <%= render "blog/sign_off" %>
+  <%= render "blog/sign_off", ref: "blog-#{@post.slug}-end" %>
 </main>

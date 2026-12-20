@@ -2,6 +2,7 @@
 title: How to Find a Mock Interview Partner (and Why It Helps)
 description: Why practising coding interviews with a regular partner beats one-off sessions, where to find one, and what to agree on before your first session.
 date: 2026-12-18
+kind: mock_interviews
 ---
 
 Most coding interview practice happens alone. You open a problem, think for a while, write a solution, check it against the answer and move on. After a few weeks you're solving problems you couldn't touch at the start.
