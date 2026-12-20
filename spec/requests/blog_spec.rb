@@ -36,10 +36,14 @@ RSpec.describe "Blog", type: :request do
       expect(response.body).to include("Pairin team")
     end
 
-    it "ends with the sign-up sign-off" do
-      get blog_post_path(post_slug)
+    it "doesn't end with the separate sign-off box, which only the list keeps" do
+      sign_off = "Pairin helps you find a steady partner to learn programming with."
 
-      expect(response.body).to include("Find a partner &rarr;", 'href="/users/sign_up"')
+      get blog_post_path(post_slug)
+      expect(response.body).not_to include(sign_off)
+
+      get blog_path
+      expect(response.body).to include(sign_off)
     end
 
     it "has BlogPosting structured data with Pairin as author" do

@@ -27,10 +27,19 @@ RSpec.describe "Blog in-post prompt", type: :request do
     expect(prompt.at("a")["href"]).to eq(new_users_pair_request_path(kind: "mock_interviews", ref: "blog-how-to-find-a-mock-interview-partner"))
   end
 
-  it "tags the sign-off link with the post too" do
+  it "is the only Pairin box on a post, shown as a button" do
     get blog_post_path("how-to-find-a-coding-buddy")
 
-    expect(html.css("main > aside a").map { |a| a["href"] }).to include(new_user_registration_path(ref: "blog-how-to-find-a-coding-buddy-end"))
+    expect(html.css("main aside").size).to eq(1)
+    expect(prompt.at("a").text).to include("Find a partner")
+    expect(prompt.at("a")["class"]).to include("bg-purple")
+  end
+
+  it "points the post's closing Pairin link to signup, tagged as the end of the post" do
+    get blog_post_path("how-to-find-a-coding-buddy")
+
+    links = html.css("article a").map { |a| a["href"] }
+    expect(links).to include(new_user_registration_path(ref: "blog-how-to-find-a-coding-buddy-end"))
   end
 
   it "keeps every post's text, just split around the prompt" do
