@@ -1,7 +1,19 @@
-import { createInertiaApp } from '@inertiajs/react'
+import { createInertiaApp, router } from '@inertiajs/react'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import AppLayout from '@/layouts/AppLayout'
+
+// Funnel events queued by the server (AnalyticsEvents), sent once each.
+// window.posthog isn't there for under-18s or in development.
+const sentAnalyticsEvents = new Set()
+function sendAnalyticsEvents(page) {
+  for (const event of page?.props?.analyticsEvents || []) {
+    if (sentAnalyticsEvents.has(event.id)) continue
+    sentAnalyticsEvents.add(event.id)
+    window.posthog?.capture(event.name, event.properties)
+  }
+}
+router.on('navigate', (event) => sendAnalyticsEvents(event.detail.page))
 
 createInertiaApp({
   // Set default page title
@@ -30,6 +42,7 @@ createInertiaApp({
 
   setup({ el, App, props }) {
     if (el) {
+      sendAnalyticsEvents(props.initialPage)
       createRoot(el).render(createElement(App, props))
     } else {
       console.error(

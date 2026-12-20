@@ -50,6 +50,7 @@ class Users::PairRequestsController < ApplicationController
     @pair_request = current_user.pair_requests.build(pair_request_params)
 
     if @pair_request.save
+      track_event("search_posted", { source: "new_search", kind: @pair_request.kind })
       redirect_to users_pair_requests_path, notice: "Partner search posted! Good luck"
     else
       redirect_back_or_to new_users_pair_request_path, inertia: { errors: @pair_request.errors.to_hash(true) }

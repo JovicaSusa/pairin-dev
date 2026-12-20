@@ -31,6 +31,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
     super
     return unless resource.persisted?
 
+    track_event("signed_up", {}, user: resource)
+
     # Someone who can't apply to it, such as a 17-year-old, isn't sent back to its form.
     session.delete("user_return_to") if session.delete(:shared_search_token) && resource.signup_pair_request.nil?
   end

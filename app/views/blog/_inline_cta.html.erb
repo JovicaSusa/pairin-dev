@@ -1,0 +1,13 @@
+<%# A short prompt partway through a post, matched to the post's kind of partner.
+    ref says which post it came from; PostHog sees it in the signup page's URL. %>
+<% ref = "blog-#{post.slug}" %>
+<% label = PairRequest::KINDS.fetch(post.kind)[:label] %>
+<% question = post.kind == "learning" ? "Looking for someone to learn with?" : "Looking for a #{label.downcase}?" %>
+<% href = user_signed_in? ? new_users_pair_request_path(kind: post.kind, ref:) : new_user_registration_path(ref:) %>
+<aside class="my-10 border-2 border-black rounded-lg bg-yellow-50 p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" aria-label="Find a partner on Pairin">
+  <p class="text-gray-800 leading-relaxed">
+    <strong><%= question %></strong>
+    Post a free search on Pairin, talk to the people who apply, and only commit if it's a good fit.
+  </p>
+  <a href="<%= href %>" class="inline-block mt-2 font-bold text-purple hover:underline">Post a search &rarr;</a>
+</aside>
