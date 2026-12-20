@@ -7,7 +7,12 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   before_action :configure_sign_up_params, only: [:create]
   before_action :show_age_restriction, only: [:new, :create], if: :age_restricted?
+  before_action :remember_signup_ref, only: [:new]
   # before_action :configure_account_update_params, only: [:update]
+
+  # Where the visitor came from, like blog-<slug> from a blog prompt. Only
+  # simple values, so it's safe to keep and send on.
+  SIGNUP_REF = /\A[a-z0-9-]{1,80}\z/
 
   # GET /resource/sign_up
   # def new
@@ -31,7 +36,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     super
     return unless resource.persisted?
 
-    track_event("signed_up", {}, user: resource)
+    track_event("signed_up", { ref: session.delete(:signup_ref) }, user: resource)
 
     # Someone who can't apply to it, such as a 17-year-old, isn't sent back to its form.
     session.delete("user_return_to") if session.delete(:shared_search_token) && resource.signup_pair_request.nil?
@@ -84,6 +89,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def show_age_restriction
     request.post? ? redirect_to(new_user_registration_path) : render(:age_restricted)
+  end
+
+  def remember_signup_ref
+    session[:signup_ref] = params[:ref] if params[:ref].is_a?(String) && params[:ref].match?(SIGNUP_REF)
   end
 
   # If you have extra params to permit, append them to the sanitizer.

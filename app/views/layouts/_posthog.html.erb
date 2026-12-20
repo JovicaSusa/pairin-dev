@@ -16,6 +16,7 @@
   posthog.identify(<%== current_user.id.to_s.to_json %>)
   <% end %>
   <% analytics_events.each do |event| %>
+  <% if event["user_id"] %>posthog.identify(<%== event["user_id"].to_json %>)<% end %>
   posthog.capture(<%== event["name"].to_json %>, <%== event["properties"].to_json %>)
   <% end %>
 </script>

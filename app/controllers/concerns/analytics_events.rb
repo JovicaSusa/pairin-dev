@@ -15,11 +15,16 @@ module AnalyticsEvents
 
   private
 
-  # Never for under-18s, who aren't tracked at all.
+  # Never for under-18s, who aren't tracked at all. The user's ID goes with
+  # the event so the browser can identify them first: after signup and after
+  # confirming they aren't signed in yet, and the confirmation link may open
+  # on another device.
   def track_event(name, properties = {}, user: current_user)
     return if user&.minor?
 
-    (session[SESSION_KEY] ||= []) << { "id" => SecureRandom.uuid, "name" => name, "properties" => properties.stringify_keys }
+    (session[SESSION_KEY] ||= []) << {
+      "id" => SecureRandom.uuid, "name" => name, "properties" => properties.compact.stringify_keys, "user_id" => user&.id&.to_s
+    }
   end
 
   def take_analytics_events

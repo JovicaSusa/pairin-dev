@@ -10,6 +10,7 @@ function sendAnalyticsEvents(page) {
   for (const event of page?.props?.analyticsEvents || []) {
     if (sentAnalyticsEvents.has(event.id)) continue
     sentAnalyticsEvents.add(event.id)
+    if (event.user_id) window.posthog?.identify(event.user_id)
     window.posthog?.capture(event.name, event.properties)
   }
 }

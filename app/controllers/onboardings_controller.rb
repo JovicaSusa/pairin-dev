@@ -23,7 +23,7 @@ class OnboardingsController < ApplicationController
     result = Onboarding::Finish.call(current_user, onboarding_params)
 
     if result.success?
-      track_event("search_posted", { source: "onboarding" })
+      track_event("search_posted", { source: "onboarding", kind: result.pair_request&.kind })
       redirect_to users_pair_requests_path, notice: "Your partner search is live!"
     else
       redirect_to onboarding_path, inertia: { errors: result.errors }

@@ -39,6 +39,16 @@ RSpec.describe "Blog in-post prompt", type: :request do
     end
   end
 
+  it "has a question that reads well for every kind" do
+    helper = Object.new.extend(BlogHelper)
+
+    PairRequest::KINDS.each_key do |kind|
+      post = BlogPost.new(slug: "x", title: "x", description: "x", date: Date.current, body: "x", kind:)
+
+      expect(helper.blog_prompt_question(post)).to match(/\ALooking for (someone to [a-z ]+|an? [a-z ]+ partner)\?\z/)
+    end
+  end
+
   it "refuses a post with a kind that doesn't exist" do
     expect { BlogPost.new(slug: "x", title: "x", description: "x", date: Date.current, body: "x", kind: "mentoring") }
       .to raise_error(ArgumentError, /unknown kind/)

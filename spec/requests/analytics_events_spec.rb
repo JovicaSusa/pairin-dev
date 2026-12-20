@@ -47,6 +47,23 @@ RSpec.describe "Analytics funnel events", type: :request do
       expect(sent_events).to be_empty
     end
 
+    it "carries the ref the signup page was opened with, and identifies the new user" do
+      get new_user_registration_path(ref: "blog-how-to-find-a-coding-buddy")
+      sign_up
+      follow_redirect!
+
+      expect(response.body).to include(%(posthog.identify("#{User.last.id}")))
+      expect(response.body).to include(%(posthog.capture("signed_up", {"ref":"blog-how-to-find-a-coding-buddy"})))
+    end
+
+    it "ignores a ref that isn't a simple value" do
+      get new_user_registration_path(ref: "<script>alert(1)</script>")
+      sign_up
+      follow_redirect!
+
+      expect(response.body).to include(%(posthog.capture("signed_up", {})))
+    end
+
     it "isn't sent for a 16- or 17-year-old" do
       sign_up(date_of_birth: 17.years.ago.to_date.iso8601)
       follow_redirect!
@@ -63,6 +80,7 @@ RSpec.describe "Analytics funnel events", type: :request do
       follow_redirect!
 
       expect(sent_events).to eq(["email_confirmed"])
+      expect(response.body).to include(%(posthog.identify("#{user.id}")))
     end
 
     it "isn't sent for a bad link" do
@@ -77,11 +95,15 @@ RSpec.describe "Analytics funnel events", type: :request do
 
     before { sign_in(user) }
 
-    it "is sent after finishing onboarding" do
+    it "is sent after finishing onboarding, with its kind" do
       post onboarding_path, params: { topics: ["Python"] }, as: :json
       follow_redirect!
 
       expect(sent_events).to eq(["search_posted"])
+      page = JSON.parse(Nokogiri::HTML(response.body).at("[data-page]")["data-page"])
+      captured = response.body[/posthog\.capture\("search_posted", (\{.*?\})\)/, 1]
+      properties = captured ? JSON.parse(captured) : page["props"]["analyticsEvents"].sole["properties"]
+      expect(properties).to eq("source" => "onboarding", "kind" => "learning")
     end
 
     it "is sent after posting a search, with its kind" do
