@@ -5,6 +5,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # deterrent against retrying with another date, not enforcement.
   AGE_RESTRICTION_COOKIE = :age_restricted
 
+  # Before Devise's own check, which would bounce them with "already signed in".
+  prepend_before_action :start_search_if_signed_in, only: [:new]
   before_action :configure_sign_up_params, only: [:create]
   before_action :show_age_restriction, only: [:new, :create], if: :age_restricted?
   before_action :remember_signup_ref, only: [:new]
@@ -92,7 +94,17 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   def remember_signup_ref
-    session[:signup_ref] = params[:ref] if params[:ref].is_a?(String) && params[:ref].match?(SIGNUP_REF)
+    session[:signup_ref] = params[:ref] if signup_ref
+  end
+
+  # A "find a partner" link (a blog post's closing line, a kind page) that a
+  # signed-in reader follows: they want to post a search, not a sign-up page.
+  def start_search_if_signed_in
+    redirect_to new_users_pair_request_path(ref: signup_ref) if user_signed_in? && signup_ref
+  end
+
+  def signup_ref
+    params[:ref] if params[:ref].is_a?(String) && params[:ref].match?(SIGNUP_REF)
   end
 
   # If you have extra params to permit, append them to the sanitizer.

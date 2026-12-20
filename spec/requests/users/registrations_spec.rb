@@ -26,6 +26,23 @@ RSpec.describe "Signing up", type: :request do
     end
   end
 
+  describe "a signed-in reader following a find-a-partner link" do
+    before { sign_in(create(:user)) }
+
+    it "goes straight to a new search, keeping the ref" do
+      get new_user_registration_path(ref: "blog-how-to-find-a-coding-buddy-end")
+
+      expect(response).to redirect_to(new_users_pair_request_path(ref: "blog-how-to-find-a-coding-buddy-end"))
+    end
+
+    it "still gets Devise's usual redirect without a ref" do
+      get new_user_registration_path
+
+      expect(response).to have_http_status(:redirect)
+      expect(response.location).not_to include(new_users_pair_request_path)
+    end
+  end
+
   it "creates the account and keeps the date of birth for someone who turns 16 today" do
     expect { sign_up(date_of_birth: "2010-11-02") }.to change(User, :count).by(1)
 
