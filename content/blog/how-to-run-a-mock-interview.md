@@ -1,7 +1,8 @@
 ---
 title: How to Run a Mock Interview With a Partner
 description: A one-hour format for practising coding interviews with a partner, with 30 minutes each, feedback that helps, and how to adapt it for behavioural and system design rounds.
-date: 2027-01-04
+date: 2026-12-22
+kind: mock_interviews
 ---
 
 Once you've found someone to practise coding interviews with, it's tempting to just open a problem and see what happens. That works for a session or two. After that it tends to drift into two people solving problems side by side, which is pleasant enough and doesn't prepare either of you for being watched.
