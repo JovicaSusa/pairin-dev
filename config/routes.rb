@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   mount MissionControl::Jobs::Engine, at: "/jobs"
   # Registrations without destroy: deleting an account is by request, as the privacy policy says.
-  devise_for :users, skip: [:registrations], controllers: { sessions: "users/sessions" }
+  devise_for :users, skip: [:registrations], controllers: { sessions: "users/sessions", confirmations: "users/confirmations" }
   devise_scope :user do
     get "users/cancel", to: "users/registrations#cancel", as: :cancel_user_registration
     get "users/sign_up", to: "users/registrations#new", as: :new_user_registration
@@ -21,6 +21,9 @@ Rails.application.routes.draw do
   root "home#index"
 
   get "privacy" => "pages#privacy", as: :privacy
+  KindPage::PAGES.each do |kind, page|
+    get page[:path] => "kind_pages#show", defaults: { kind: }, as: "#{kind}_page"
+  end
   get "terms" => "pages#terms", as: :terms
   get "account-suspended" => "pages#account_suspended", as: :account_suspended
 
@@ -62,6 +65,7 @@ Rails.application.routes.draw do
 
   resources :partners, only: [:index, :show, :update], controller: "partnerships" do
     post :end_partnership, on: :member
+    patch :guide, on: :member
     get :chat, on: :member
     resources :sessions, only: [:index, :create], controller: "partners/sessions" do
       member do

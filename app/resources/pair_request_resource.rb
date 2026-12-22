@@ -1,5 +1,5 @@
 class PairRequestResource < ApplicationResource
-  attributes :id, :subject, :description, :commitment_label
+  attributes :id, :subject, :description, :commitment_label, :kind_label
 
   # Only while it can be applied to, and never for under-18s.
   attribute :share_path do |pair_request|

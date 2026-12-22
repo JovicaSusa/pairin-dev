@@ -6,7 +6,7 @@ module SearchCards
 
   def search_card(pair_request)
     pair_request.as_json(
-      methods: [:commitment_label],
+      methods: [:commitment_label, :kind_label],
       include: {
         tags: { only: [:id, :name] },
         offers: { only: [:offerer_id] }

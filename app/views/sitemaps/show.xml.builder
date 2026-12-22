@@ -21,6 +21,14 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
     end
   end
 
+  KindPage.all.each do |page|
+    xml.url do
+      xml.loc canonical_url(page.path)
+      xml.changefreq "monthly"
+      xml.priority "0.8"
+    end
+  end
+
   [ privacy_path, terms_path ].each do |path|
     xml.url do
       xml.loc canonical_url(path)

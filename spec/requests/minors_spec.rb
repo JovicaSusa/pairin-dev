@@ -203,6 +203,17 @@ RSpec.describe "Protections for under-18s", type: :request do
       expect(props["pairRequests"].last["id"]).to eq(expert.id)
     end
 
+    it "still lets them filter by kind" do
+      sign_in(minor)
+      minor_poster = create(:user, date_of_birth: 17.years.ago.to_date)
+      create(:pair_request, subject: "Minor mocks", kind: "mock_interviews", user: minor_poster)
+      create(:pair_request, subject: "Minor learning", user: minor_poster)
+
+      get pair_requests_path, params: { q: { kind_eq: "mock_interviews" } }
+
+      expect(props["pairRequests"].map { |r| r["subject"] }).to eq(["Minor mocks"])
+    end
+
     it "still lets them filter by tag and commitment" do
       sign_in(minor)
       create(:pair_request, subject: "Long minor", commitment: "open_ended", user: create(:user, date_of_birth: 17.years.ago.to_date))

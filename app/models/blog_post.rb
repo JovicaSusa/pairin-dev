@@ -6,13 +6,14 @@
 #   description: One or two sentences for search results and link previews.
 #   date: 2026-11-24
 #   updated: 2026-12-02   # optional
+#   kind: mock_interviews # optional, a PairRequest::KINDS key for the in-post prompt
 #   ---
 #   Markdown body...
 class BlogPost
   DIRECTORY = Rails.root.join("content/blog")
   FRONT_MATTER = /\A---\s*\n(?<yaml>.*?)\n---\s*\n(?<body>.*)\z/m
 
-  attr_reader :slug, :title, :description, :date, :updated, :body
+  attr_reader :slug, :title, :description, :date, :updated, :kind, :body
 
   class << self
     # Newest first. Read once per process in production, on every call
@@ -38,6 +39,7 @@ class BlogPost
         description: data.fetch("description"),
         date: data.fetch("date"),
         updated: data["updated"],
+        kind: data["kind"],
         body: match[:body]
       )
     end
@@ -49,8 +51,11 @@ class BlogPost
     end
   end
 
-  def initialize(slug:, title:, description:, date:, body:, updated: nil)
+  def initialize(slug:, title:, description:, date:, body:, updated: nil, kind: nil)
+    raise ArgumentError, "#{slug}: unknown kind #{kind.inspect}" if kind && !PairRequest::KINDS.key?(kind)
+
     @slug = slug
+    @kind = kind || "learning"
     @title = title
     @description = description
     @date = date.to_date
@@ -68,6 +73,17 @@ class BlogPost
       extension: { table: true, strikethrough: true, autolink: true },
       render: { unsafe: false }
     }).html_safe
+  end
+
+  # The body split just before its second section heading, where the in-post
+  # prompt goes: after the reader has had the intro and one section. A post
+  # with fewer than two headings comes back whole, with no second part.
+  def html_parts
+    rendered = html
+    second_heading = rendered.to_enum(:scan, /<h2[\s>]/).map { Regexp.last_match.begin(0) }[1]
+    return [rendered, nil] unless second_heading
+
+    [rendered[0...second_heading].html_safe, rendered[second_heading..].html_safe]
   end
 
   def to_param

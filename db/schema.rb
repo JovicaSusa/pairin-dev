@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_08_190000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_10_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "plpgsql"
@@ -108,6 +108,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_08_190000) do
     t.datetime "paused_at"
     t.string "commitment", default: "one_to_three_months", null: false
     t.string "share_token", null: false
+    t.string "kind", default: "learning", null: false
     t.index ["share_token"], name: "index_pair_requests_on_share_token", unique: true
     t.index ["user_id"], name: "index_pair_requests_on_user_id"
   end
@@ -121,6 +122,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_08_190000) do
     t.datetime "ended_at"
     t.bigint "ended_by_id"
     t.text "end_reason"
+    t.jsonb "guide_choices", default: {}, null: false
     t.index ["ended_by_id"], name: "index_partnerships_on_ended_by_id"
     t.index ["offer_id"], name: "index_partnerships_on_offer_id", unique: true
     t.index ["pair_request_id"], name: "index_partnerships_on_pair_request_id", unique: true

@@ -1,0 +1,27 @@
+# Pairin
+
+> Pairin helps people learning programming find a steady partner. You post what you want to do, talk to the people who apply, and commit only when it's a good fit. Partners get a private Workspace with chat, a shared goal, scheduled sessions, shared resources and a weekly check-in. Pairin is free to use, and there are no paid plans.
+
+Pairin is for self-taught learners, students and working developers at any level, in any language or stack. Minimum age is 16; people under 18 only see and talk to others under 18.
+
+## Kinds of partner
+
+- [Learning partner](https://pairin.dev/): learn a language or topic together.
+- [Mock interview partner](https://pairin.dev/mock-interview-partner): take turns interviewing each other for coding and behavioural interviews.
+- [Build a project together](https://pairin.dev/project-partner): one shared project with a goal, built over a few weeks.
+- [Skill swap](https://pairin.dev/skill-swap-partner): each of you helps the other with something you know.
+- [Code review swap](https://pairin.dev/code-review-partner): review each other's code every week.
+- [Accountability partner](https://pairin.dev/accountability-partner): weekly goals and check-ins, no coding together.
+
+## Guides
+
+- [How to find a coding buddy](https://pairin.dev/blog/how-to-find-a-coding-buddy)
+- [7 questions to ask before choosing a coding partner](https://pairin.dev/blog/how-to-choose-a-coding-partner)
+- [The driver/navigator technique](https://pairin.dev/blog/driver-navigator-pair-programming)
+- [Remote pair programming tools](https://pairin.dev/blog/remote-pair-programming-tools)
+- [What is pair programming?](https://pairin.dev/blog/what-is-pair-programming)
+
+## Optional
+
+- [Pricing](https://pairin.dev/pricing.md): free, no paid plans.
+- [Blog](https://pairin.dev/blog)

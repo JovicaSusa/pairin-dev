@@ -11,6 +11,8 @@
     <%= vite_stylesheet_tag 'application', data: { 'turbo-track': 'reload' } %>
 
     <%= favicon_link_tag asset_path('logo.svg') %>
+    <%# Signup, login and confirmation pages too, or the signup funnel can't be seen. %>
+    <%= render "layouts/posthog" %>
   </head>
 
   <body class="bg-yellow-50 min-h-screen">

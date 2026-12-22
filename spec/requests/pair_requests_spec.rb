@@ -38,6 +38,18 @@ RSpec.describe "PairRequests", type: :request do
       expect(long["commitment_label"]).to eq("Open-ended")
     end
 
+    it "filters by kind, alongside other filters, and sends its label" do
+      create(:pair_request, subject: "Learning", kind: "learning", commitment: "open_ended")
+      create(:pair_request, subject: "Mocks short", kind: "mock_interviews", commitment: "few_weeks")
+      create(:pair_request, subject: "Mocks long", kind: "mock_interviews", commitment: "open_ended")
+
+      expect(listed_subjects(q: { kind_eq: "mock_interviews" })).to contain_exactly("Mocks short", "Mocks long")
+      expect(listed_subjects(q: { kind_eq: "mock_interviews", commitment_eq: "open_ended" })).to eq(["Mocks long"])
+
+      card = JSON.parse(Nokogiri::HTML(response.body).at("[data-page]")["data-page"]).dig("props", "pairRequests", 0)
+      expect(card["kind_label"]).to eq("Mock interview partner")
+    end
+
     it "leaves out the viewer's own requests" do
       create(:pair_request, subject: "Mine", user: viewer)
 

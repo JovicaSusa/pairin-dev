@@ -1,3 +1,6 @@
+<% content_for :title, "Pairin: Find a coding, mock interview or code review partner" %>
+<% content_for :description, "Find a coding buddy, mock interview partner, code review swap or accountability partner. Talk first, and commit when it's a good fit. Free to use." %>
+
 <% tech_icons = %w[
   rails-plain-wordmark c-plain clojure-line csharp-plain css3-plain docker-plain
   dot-net-plain flutter-plain go-original-wordmark javascript-plain kotlin-plain
@@ -7,11 +10,15 @@
 <% faqs = [
   { q: "What is Pairin?", a: "Pairin helps people learning programming find a steady partner. You post what you want to learn and talk to the people who apply. If it's a good fit, you both commit and get a private Workspace." },
   { q: "Is Pairin free?", a: "Yes. Pairin is free to use, and there are no paid plans." },
-  { q: "How do I find a partner?", a: "Post a partner search, or browse other people's searches and apply. Once you've signed in, you can filter by tag, commitment, level and language." },
+  { q: "How do I find a partner?", a: "Post a partner search, or browse other people's searches and apply. Once you've signed in, you can filter by kind of partner, tag, commitment, level and language." },
   { q: "Do I have to book a session or a call?", a: "No. There are no time slots and no intro calls. You talk in the app first, then the two of you decide how and when to work together." },
   { q: "What's in a Workspace?", a: "It's private to the two of you, with your chat, an optional shared goal, how long you each committed to, and a weekly check-in." },
   { q: "What if it isn't a good fit?", a: "Either of you can choose Not a match, which ends the chat. You can also block or report someone if you need to." },
   { q: "What can I learn?", a: "Any language or stack, at any level, whether you're self-taught, a student or a working developer picking up something new." },
+  { q: "Can I find a mock interview partner on Pairin?", a: "Yes. Post a search and choose Mock interview partner. You take turns interviewing each other for coding and behavioural rounds, and give feedback after each turn." },
+  { q: "Can I find someone to review my code?", a: "Yes. Choose Code review swap: each week you send your partner one small piece of code and review theirs." },
+  { q: "Can I swap skills with another developer?", a: "Yes. Choose Skill swap: you each help the other with something you know, splitting each session or alternating weeks." },
+  { q: "Can I find an accountability partner for coding?", a: "Yes. Choose Accountability partner: you share your goals at the start of each week and check in at the end, without coding together." },
   { q: "Is there a minimum age?", a: "Yes, you need to be at least 16. People under 18 only see and talk to others under 18." },
 ] %>
 
@@ -34,6 +41,10 @@
           <%= image_tag "logo.svg", alt: "logo", class: "h-8 w-8" %>
           <span class="font-display text-xl font-extrabold tracking-tight">pairin</span>
         <% end %>
+        <%# TinyLaunch's badge, as they supply it (dofollow, verified on this page); only the width is smaller to fit the header. %>
+        <a href="https://tinylaunch.com" target="_blank" rel="noopener" class="inline-block ml-3 md:ml-4">
+          <img src="https://tinylaunch.com/tinylaunch_badge_1.svg" alt="TinyLaunch Badge" style="width:132px; height:auto;" />
+        </a>
       </div>
 
       <label for="nav-toggle" class="rounded-lg md:hidden cursor-pointer" aria-label="Toggle menu">
@@ -43,6 +54,9 @@
 
     <nav class="flex-col flex-grow mt-4 hidden peer-checked/nav:flex md:flex md:justify-end md:flex-row">
       <ul class="space-y-2 list-none lg:space-y-0 lg:items-center lg:inline-flex">
+        <li>
+          <%= link_to "Blog", blog_path, class: "px-2 lg:px-6 py-6 text-sm border-b-2 border-transparent leading-[22px] md:px-3 text-black" %>
+        </li>
         <li>
           <a href="/users/sign_in" class="px-2 lg:px-6 py-6 text-sm border-b-2 border-transparent leading-[22px] md:px-3 text-black">
             Login
@@ -71,7 +85,7 @@
     </h1>
 
     <p class="text-gray-600 text-lg leading-relaxed max-w-md mb-8">
-      Post what you want to learn. Talk to the people who apply. When you find a good fit, you both commit and get a private Workspace to keep going.
+      Learn together, practise mock interviews, swap code reviews or build a project. Post what you're looking for, talk to the people who apply, and commit when it's a good fit.
     </p>
 
     <div class="flex flex-wrap gap-3">
@@ -88,6 +102,14 @@
         How it works
       </a>
     </div>
+
+    <%# A quick way to the other kinds for people who didn't come for learning %>
+    <nav aria-label="Ways to pair" class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <% KindPage.all.each_with_index do |page, i| %>
+        <% if i.positive? %><span class="text-gray-400" aria-hidden="true">&middot;</span><% end %>
+        <a href="<%= page.path %>" class="font-bold text-purple underline underline-offset-2"><%= page.short_name %></a>
+      <% end %>
+    </nav>
   </div>
 
   <%# An illustration of a search turning into a chat. The people are made up, so it's labelled. %>
@@ -186,7 +208,7 @@
 
   <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 list-none">
     <% [
-      { title: "Post a search", text: "Say what you want to learn and for how long: a few weeks, 1–3 months or open-ended. Or browse other people's searches and apply." },
+      { title: "Post a search", text: "Say what kind of partner you want (learning, mock interviews, a project and more) and for how long. Or browse other people's searches and apply." },
       { title: "Talk first", text: "The first reply opens a chat, so you can see whether it fits. No time slots and no intro calls." },
       { title: "Both say yes", text: "When you're ready, one of you proposes and the other confirms. If it isn't a fit, Not a match ends the chat." },
       { title: "Keep going", text: "You get a private Workspace with your chat and an optional goal. You two decide how and when to work together." },
@@ -198,6 +220,36 @@
       </li>
     <% end %>
   </ol>
+</section>
+
+<%# KINDS — every way to pair, linking to each kind's own page (#282) %>
+<section id="kinds" class="px-6 md:px-16 lg:px-24 py-16 md:py-24 bg-white border-b-4 border-black">
+  <div class="mb-10">
+    <span class="text-xs font-bold text-purple uppercase tracking-widest block mb-3">Ways to pair</span>
+    <h2 class="font-display font-extrabold text-4xl md:text-5xl tracking-tight leading-none">
+      Find the partner you need
+    </h2>
+    <p class="text-gray-600 leading-relaxed mt-4 max-w-xl">Every search says what kind of partner it's for, so you find someone who wants the same thing.</p>
+  </div>
+
+  <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 list-none">
+    <li>
+      <a href="/users/sign_up?ref=home-kinds" class="block h-full bg-yellow-50 border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5">
+        <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-purple text-white border-2 border-black"><%= kind_icon("learning") %></span>
+        <span class="font-display font-bold text-lg block"><%= PairRequest::KINDS["learning"][:label] %></span>
+        <span class="text-gray-600 text-sm"><%= PairRequest::KINDS["learning"][:hint] %></span>
+      </a>
+    </li>
+    <% KindPage.all.each do |page| %>
+      <li>
+        <a href="<%= page.path %>" class="block h-full bg-yellow-50 border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5">
+          <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-purple text-white border-2 border-black"><%= kind_icon(page.kind) %></span>
+          <span class="font-display font-bold text-lg block"><%= page.label %></span>
+          <span class="text-gray-600 text-sm"><%= page.hint %></span>
+        </a>
+      </li>
+    <% end %>
+  </ul>
 </section>
 
 <%# WORKSPACE — what you get after committing. Mirrors the real page; the people are made up, so it's labelled. %>
@@ -216,6 +268,7 @@
         ["A shared goal, if you want one", "Write down what you're working towards. Either of you can change it."],
         ["A weekly check-in", "Once a week, we email to ask whether you worked together. It takes one click, and either answer is fine."],
         ["A clear commitment", "See how long each of you signed up for, so nobody has to guess."],
+        ["A guide to get started", "A short \"How to start\" for your kind of partnership, from booking your first mock interview to setting up a shared repo."],
       ].each do |title, body| %>
         <li class="border-l-4 border-orange pl-4">
           <h3 class="font-display font-bold text-base text-black mb-1 leading-snug"><%= title %></h3>
@@ -277,7 +330,7 @@
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
     <% [
-      { title: "Find the right people", body: "Filter searches by tag, commitment, level and language." },
+      { title: "Find the right people", body: "Filter searches by kind of partner, tag, commitment, level and language." },
       { title: "A link to invite someone", body: "Know someone who'd be a good fit? Send them a link to your search, even if they aren't on Pairin yet." },
       { title: "An easy way out", body: "Either of you can end a partnership. We'll tell your partner kindly, and the Workspace stays readable." },
       { title: "You stay in control", body: "Block or report someone if you need to, and unsubscribe from the emails you don't want." },
@@ -312,6 +365,34 @@
   </div>
 </section>
 
+<%# BLOG — the latest posts, so new ones get seen from the home page %>
+<% latest_posts = BlogPost.all.first(3) %>
+<% if latest_posts.any? %>
+  <section id="blog" class="px-6 md:px-16 lg:px-24 py-16 md:py-24 bg-yellow-50 border-b-4 border-black">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold text-purple uppercase tracking-widest block mb-3">From the blog</span>
+        <h2 class="font-display font-extrabold text-4xl md:text-5xl tracking-tight leading-none">
+          Guides for learning with a partner
+        </h2>
+      </div>
+      <%= link_to "All posts →", blog_path, class: "font-bold text-purple underline underline-offset-2" %>
+    </div>
+
+    <ul class="grid grid-cols-1 md:grid-cols-3 gap-5 list-none">
+      <% latest_posts.each do |post| %>
+        <li>
+          <a href="<%= blog_post_path(post) %>" class="block h-full bg-white border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5">
+            <time datetime="<%= post.date.iso8601 %>" class="text-gray-500 text-xs block mb-2"><%= post.date.strftime("%B %-d, %Y") %></time>
+            <span class="font-display font-bold text-lg leading-snug block mb-2"><%= post.title %></span>
+            <span class="text-gray-600 text-sm leading-relaxed"><%= post.description %></span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
 <%# CTA %>
 <section class="px-6 md:px-16 lg:px-24 py-16 md:py-24 bg-black border-b-4 border-black grid md:grid-cols-2 gap-12 md:gap-20 items-center">
   <div>
@@ -335,65 +416,4 @@
 </section>
 
 <%# FOOTER %>
-<footer class="bg-black px-6 md:px-16 lg:px-24 pt-12 pb-6 border-b-4 border-black">
-  <div class="grid md:grid-cols-3 gap-10 pb-10 border-b border-white/10 mb-6">
-    <div>
-      <div class="flex items-center gap-2 mb-3">
-        <%= image_tag "logo.svg", alt: "Pairin logo", class: "h-8 invert" %>
-        <span class="font-display font-bold text-white text-base tracking-tight">pairin</span>
-      </div>
-      <p class="text-white/40 text-sm leading-relaxed max-w-xs">
-        Find a partner to learn programming with, and keep going.
-      </p>
-    </div>
-
-    <div>
-      <h5 class="text-white/35 text-xs font-bold uppercase tracking-widest mb-4">Platform</h5>
-      <ul class="flex flex-col gap-2.5">
-        <li>
-          <a href="/users/sign_up" class="text-white/60 text-sm hover:text-white transition-colors font-medium">
-            Find a partner
-          </a>
-        </li>
-        <li>
-          <a href="/users/sign_up" class="text-white/60 text-sm hover:text-white transition-colors font-medium">
-            Sign up
-          </a>
-        </li>
-        <li>
-          <a href="/users/sign_in" class="text-white/60 text-sm hover:text-white transition-colors font-medium">
-            Log in
-          </a>
-        </li>
-        <li>
-          <a href="#how-it-works" class="text-white/60 text-sm hover:text-white transition-colors font-medium">
-            How it works
-          </a>
-        </li>
-      </ul>
-    </div>
-
-    <div>
-      <h5 class="text-white/35 text-xs font-bold uppercase tracking-widest mb-4">Company</h5>
-      <ul class="flex flex-col gap-2.5">
-        <li>
-          <%= link_to "Blog", blog_path, class: "text-white/60 text-sm hover:text-white transition-colors font-medium" %>
-        </li>
-        <li>
-          <%= link_to "Privacy policy", privacy_path, class: "text-white/60 text-sm hover:text-white transition-colors font-medium" %>
-        </li>
-        <li>
-          <%= link_to "Terms of service", terms_path, class: "text-white/60 text-sm hover:text-white transition-colors font-medium" %>
-        </li>
-        <li>
-          <%= link_to "Source code", "https://github.com/JovicaSusa/pairin-dev", class: "text-white/60 text-sm hover:text-white transition-colors font-medium", rel: "noopener" %>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="flex items-center justify-between flex-wrap gap-3">
-    <p class="text-white/25 text-xs">&copy; <%= Date.current.year %> Pairin. All rights reserved.</p>
-    <p class="text-white/25 text-xs">made by Manufaktura Koda</p>
-  </div>
-</footer>
+<%= render "home/footer" %>

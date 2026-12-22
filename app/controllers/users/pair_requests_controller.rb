@@ -19,7 +19,9 @@ class Users::PairRequestsController < ApplicationController
   def new
     @pair_request = current_user.pair_requests.build
     
-    render inertia: 'Users/PairRequests/New', props: form_props
+    # A kind page's button preselects its kind (#281).
+    kind = PairRequest::KINDS.key?(params[:kind]) ? params[:kind] : "learning"
+    render inertia: 'Users/PairRequests/New', props: form_props.merge(kind:)
   end
 
   def edit
@@ -28,6 +30,7 @@ class Users::PairRequestsController < ApplicationController
         id: @pair_request.id,
         subject: @pair_request.subject,
         description: @pair_request.description,
+        kind: @pair_request.kind,
         commitment: @pair_request.commitment,
         taggings: @pair_request.taggings.includes(:tag).map { |tagging| { id: tagging.id, name: tagging.tag.name } }
       }
@@ -47,6 +50,7 @@ class Users::PairRequestsController < ApplicationController
     @pair_request = current_user.pair_requests.build(pair_request_params)
 
     if @pair_request.save
+      track_event("search_posted", { source: "new_search", kind: @pair_request.kind })
       redirect_to users_pair_requests_path, notice: "Partner search posted! Good luck"
     else
       redirect_back_or_to new_users_pair_request_path, inertia: { errors: @pair_request.errors.to_hash(true) }
@@ -77,6 +81,7 @@ class Users::PairRequestsController < ApplicationController
   def form_props
     {
       tags: TagResource.new(Tag.select(:id, :name)),
+      kinds: PairRequest.kind_options,
       commitments: PairRequest::COMMITMENTS.map { |value, label| { value:, label: } }
     }
   end
@@ -86,6 +91,7 @@ class Users::PairRequestsController < ApplicationController
       .permit(
         :subject,
         :description,
+        :kind,
         :commitment,
         # An id from another search's tagging raises RecordNotFound, so it can't be touched.
         taggings_attributes: [:id, :_destroy, tag_attributes: [:name]]

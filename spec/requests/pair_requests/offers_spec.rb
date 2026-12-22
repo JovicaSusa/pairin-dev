@@ -23,8 +23,8 @@ RSpec.describe "PairRequests::Offers", type: :request do
   end
 
   describe "what the poster sees" do
-    it "sends each applicant's answers and level, next to the search's commitment" do
-      search = create(:pair_request, commitment: "open_ended")
+    it "sends each applicant's answers and level, next to the search's kind and commitment" do
+      search = create(:pair_request, commitment: "open_ended", kind: "mock_interviews")
       applicant = create(:user, level: "competent")
       create(:offer, pair_request: search, offerer: applicant, goal: "Ship a project", how_often: "twice_a_week", how_long: "few_weeks")
       sign_in(search.user)
@@ -33,6 +33,7 @@ RSpec.describe "PairRequests::Offers", type: :request do
 
       props = JSON.parse(Nokogiri::HTML(response.body).at("[data-page]")["data-page"])["props"]
       expect(props["commitmentLabel"]).to eq("Open-ended")
+      expect(props["kindLabel"]).to eq("Mock interview partner")
       expect(props["offers"].first).to include("goal" => "Ship a project", "how_often_label" => "Twice a week", "how_long_label" => "A few weeks")
       expect(props["offers"].first.dig("offerer", "level")).to eq("Competent")
     end

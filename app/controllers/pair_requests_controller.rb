@@ -24,6 +24,7 @@ class PairRequestsController < ApplicationController
       filterOptions: InertiaRails.once {
         {
           tags: Tag.all.as_json(only: [:id, :name]),
+          kinds: PairRequest.kind_options,
           commitments: PairRequest::COMMITMENTS.map { |value, label| { value:, label: } },
           userLevels: User::LEVELS,
           languages: I18nData.languages.map { |k, v| [v, k] }
@@ -37,7 +38,7 @@ class PairRequestsController < ApplicationController
   # Under-18s only get filters on the search itself. Any filter or sort on the
   # poster would reveal what an under-18's profile hides, and adults can't reach
   # under-18 searches at all.
-  MINOR_FILTERS = %w[tags_name_eq commitment_eq].freeze
+  MINOR_FILTERS = %w[tags_name_eq kind_eq commitment_eq].freeze
 
   def searchable_filters
     filters = params[:q]&.compact_blank

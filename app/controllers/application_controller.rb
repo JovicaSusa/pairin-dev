@@ -1,6 +1,7 @@
 class ApplicationController < ActionController::Base
   include Pagy::Backend
   include Pundit::Authorization
+  include AnalyticsEvents
 
   CANONICAL_HOST = "pairin.dev"
 

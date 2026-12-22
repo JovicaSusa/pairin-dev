@@ -34,7 +34,7 @@ class ConversationPresenter
       partnership_id: @offer.partnership&.id,
       can_propose: @offer.can_propose?,
       proposal: proposal,
-      search: { subject: @offer.pair_request.subject, commitment_label: @offer.pair_request.commitment_label },
+      search: { subject: @offer.pair_request.subject, kind_label: @offer.pair_request.kind_label, commitment_label: @offer.pair_request.commitment_label },
       application: application,
       other: other_profile.slice(:name, :image_url, :level, :github_url),
       messages: @offer.messages.order(:created_at, :id).map { |message|
