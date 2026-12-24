@@ -108,10 +108,10 @@ export default function UserPairRequestCard({ request }) {
         </Badge>
       )}
 
-      {boardSwitch && request.on_public_board && !request.paused && (
+      {boardSwitch && request.on_public_board && (
         <Badge variant="neutral" className="ml-2 mt-3 rounded-full">
           <Globe className="h-3.5 w-3.5" />
-          On the public board
+          {request.paused ? 'On the public board when switched on' : 'On the public board'}
         </Badge>
       )}
 

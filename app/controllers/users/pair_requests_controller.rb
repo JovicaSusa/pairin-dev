@@ -21,7 +21,7 @@ class Users::PairRequestsController < ApplicationController
     
     # A kind page's button preselects its kind (#281).
     kind = PairRequest::KINDS.key?(params[:kind]) ? params[:kind] : "learning"
-    render inertia: 'Users/PairRequests/New', props: form_props.merge(kind:, onPublicBoard: true)
+    render inertia: 'Users/PairRequests/New', props: form_props.merge(kind:, onPublicBoard: current_user.adult?)
   end
 
   def edit
@@ -72,14 +72,21 @@ class Users::PairRequestsController < ApplicationController
   end
 
   # The "Show on the public board" switch on the user's own search card.
+  # update_columns skips the model's adult-only rule, so it's checked here too.
   def public_board
-    on = params[:on] == "1"
+    on = params[:on] == "1" && current_user.adult?
     @pair_request.update_columns(on_public_board: on, updated_at: Time.current)
-    notice = on ? "Shown on the public board, with your first name." : "Taken off the public board. Your share link still works."
-    redirect_to users_pair_requests_path, notice:
+    redirect_to users_pair_requests_path, notice: public_board_notice(on)
   end
 
   private
+
+  def public_board_notice(on)
+    return "Taken off the public board. Your share link still works." unless on
+    return "It'll be on the public board, with your first name, once you switch it back on." if @pair_request.paused?
+
+    "Shown on the public board, with your first name."
+  end
 
   def set_and_authorize_own_pair_request
     @pair_request = current_user.pair_requests.find(params[:id])

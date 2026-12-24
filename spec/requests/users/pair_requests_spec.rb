@@ -206,6 +206,30 @@ RSpec.describe "Users::PairRequests", type: :request do
       expect(pair_request.reload.on_public_board).to be(false)
     end
 
+    it "keeps an under-18's searches off the board, so they don't appear when they turn 18" do
+      poster.update_columns(date_of_birth: 17.years.ago.to_date)
+
+      post users_pair_requests_path, params: params.merge(on_public_board: true)
+      search = poster.pair_requests.last
+      expect(search.on_public_board).to be(false)
+
+      patch public_board_users_pair_request_path(search), params: { on: "1" }
+      expect(search.reload.on_public_board).to be(false)
+
+      poster.update_columns(date_of_birth: 18.years.ago.to_date - 1)
+      get public_board_path
+      expect(response.body).not_to include("Learn Rust")
+    end
+
+    it "says a switched-off search will show once it's back on" do
+      pair_request.update!(on_public_board: false)
+      pair_request.switch_off!
+
+      patch public_board_users_pair_request_path(pair_request), params: { on: "1" }
+
+      expect(flash[:notice]).to eq("It'll be on the public board, with your first name, once you switch it back on.")
+    end
+
     it "doesn't let someone else change it" do
       sign_in(create(:user))
 

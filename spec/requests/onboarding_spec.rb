@@ -169,6 +169,16 @@ RSpec.describe "Onboarding", type: :request do
       expect(search.tags.pluck(:name)).to contain_exactly("python", "web scraping")
     end
 
+    it "puts an adult's search on the public board and keeps an under-18's off it" do
+      finish
+      expect(user.pair_requests.sole.on_public_board).to be(true)
+
+      minor = create(:user, date_of_birth: 17.years.ago.to_date)
+      sign_in(minor)
+      finish
+      expect(minor.pair_requests.sole.on_public_board).to be(false)
+    end
+
     it "can skip the goal, the commitment and the hours" do
       finish(topics: ["Python"], level: "novice")
 

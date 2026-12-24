@@ -36,6 +36,10 @@ class PairRequest < ApplicationRecord
 
   validates :description, :subject, presence: true
 
+  # Only an adult can put a search on the public board. Under-18s never see the
+  # switch, so without this their searches would appear on their 18th birthday.
+  before_save { self.on_public_board = false unless user&.adult? }
+
   scope :switched_on, -> { where(paused_at: nil) }
   # The signed-out board (#290): open searches by adults whose posters left
   # "Show on the public board" ticked. Same rules as a share link, plus the switch.
