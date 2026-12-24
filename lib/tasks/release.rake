@@ -36,8 +36,9 @@ namespace :release do
 
     if (email = ENV["TEST_EMAIL"].presence)
       user = User.find_by(email:) || abort("No user with the email #{email}")
-      LaunchMailer.with(user:).board_invite.deliver_later
-      puts "Queued a test copy to #{email}. Nobody is marked as sent."
+      # Sent now rather than queued, so it arrives without a jobs worker and any error shows here.
+      LaunchMailer.with(user:).board_invite.deliver_now
+      puts "Sent a test copy to #{email}. Nobody is marked as sent."
       next
     end
 
