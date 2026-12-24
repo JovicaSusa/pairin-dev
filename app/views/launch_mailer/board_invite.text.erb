@@ -1,0 +1,20 @@
+Hi<%= " #{@user.name.split.first}" if @user.name.present? %>,
+
+Pairin now has a public board of open partner searches, at pairin.dev/searches. Anyone can read it without an account, so more people find your search and apply.
+
+<% if @searches.size == 1 -%>
+Your search, "<%= @searches.first.subject %>", isn't on it, because you posted it before the board existed. If you'd like it there, click "Show on public board" next to it:
+<% else -%>
+Your searches aren't on it, because you posted them before the board existed. If you'd like them there, click "Show on public board" next to each one:
+<% end -%>
+<%= users_pair_requests_url %>
+
+The board shows the subject, kind, commitment, tags and your first name. Never your full name, profile or email. You can take a search off it any time.
+
+If you'd rather not, there's nothing to do.
+
+Jovica, for the Pairin team
+
+--
+You're getting this because you have an open partner search on Pairin.
+Unsubscribe from announcements: <%= @unsubscribe_url %>

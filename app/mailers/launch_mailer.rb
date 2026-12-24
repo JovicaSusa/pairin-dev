@@ -15,4 +15,14 @@ class LaunchMailer < ApplicationMailer
 
     mail(to: @user.email, reply_to: "hello@pairin.dev", subject: "Pairin works differently now")
   end
+
+  # Once, to owners of open searches posted before the public board (#290),
+  # which start off it. Nothing changes unless they turn it on.
+  def board_invite
+    @user = params[:user]
+    @searches = Release::SendBoardInvite.open_searches_off_board(@user).order(created_at: :desc).to_a
+    allow_unsubscribe(@user, "announcements")
+
+    mail(to: @user.email, reply_to: "hello@pairin.dev", subject: "Want your search on Pairin's new public board?")
+  end
 end

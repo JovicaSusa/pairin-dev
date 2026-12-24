@@ -150,4 +150,68 @@ RSpec.describe "Users::PairRequests", type: :request do
       expect(pair_request.reload).not_to be_paused
     end
   end
+
+  describe "the public board switch" do
+    def props
+      JSON.parse(Nokogiri::HTML(response.body).at("[data-page]")["data-page"])["props"]
+    end
+
+    let(:params) { { subject: "Learn Rust", description: "Ownership and borrowing", commitment: "open_ended" } }
+
+    it "puts a new search on the board unless it's unticked" do
+      post users_pair_requests_path, params: params
+      expect(poster.pair_requests.last.on_public_board).to be(true)
+
+      post users_pair_requests_path, params: params.merge(on_public_board: false)
+      expect(poster.pair_requests.last.on_public_board).to be(false)
+    end
+
+    it "is in the form for adults, ticked for a new search, and not for under-18s" do
+      get new_users_pair_request_path
+      expect(props).to include("canBePublic" => true, "onPublicBoard" => true)
+
+      get edit_users_pair_request_path(pair_request)
+      expect(props["pairRequest"]["on_public_board"]).to be(true)
+
+      poster.update_columns(date_of_birth: 17.years.ago.to_date)
+      get new_users_pair_request_path
+      expect(props["canBePublic"]).to be(false)
+    end
+
+    it "can be saved from the edit form" do
+      patch users_pair_request_path(pair_request), params: { on_public_board: false }
+
+      expect(pair_request.reload.on_public_board).to be(false)
+    end
+
+    it "is on the search card, for adults only" do
+      pair_request.update!(on_public_board: false)
+
+      get users_pair_requests_path
+      expect(props["pairRequests"].first["on_public_board"]).to be(false)
+
+      poster.update_columns(date_of_birth: 17.years.ago.to_date)
+      get users_pair_requests_path
+      expect(props["pairRequests"].first["on_public_board"]).to be_nil
+    end
+
+    it "turns on and off from the card" do
+      pair_request.update!(on_public_board: false)
+
+      patch public_board_users_pair_request_path(pair_request), params: { on: "1" }
+      expect(response).to redirect_to(users_pair_requests_path)
+      expect(pair_request.reload.on_public_board).to be(true)
+
+      patch public_board_users_pair_request_path(pair_request), params: { on: "0" }
+      expect(pair_request.reload.on_public_board).to be(false)
+    end
+
+    it "doesn't let someone else change it" do
+      sign_in(create(:user))
+
+      patch public_board_users_pair_request_path(pair_request), params: { on: "0" }
+
+      expect(pair_request.reload.on_public_board).to be(true)
+    end
+  end
 end

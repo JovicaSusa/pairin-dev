@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Inbox, CheckCircle2, Power, EyeOff, Share2, Pencil } from "lucide-react";
+import { Inbox, CheckCircle2, Power, EyeOff, Share2, Pencil, Globe } from "lucide-react";
 import ExpandableText from "@/components/ExpandableText";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -33,7 +33,7 @@ function ShareLink({ path }) {
         <Input id={`share_${path}`} readOnly value={url} onFocus={(e) => e.target.select()} className="bg-white" />
         <Button type="button" size="sm" onClick={copy}>{copied ? "Copied" : "Copy"}</Button>
       </div>
-      <p className="mt-1 text-xs text-black/65">Anyone with this link can read this search and apply. It isn't listed on search engines.</p>
+      <p className="mt-1 text-xs text-black/65">Anyone with this link can read this search and apply. This page itself isn't listed on search engines.</p>
     </div>
   );
 }
@@ -50,6 +50,17 @@ export default function UserPairRequestCard({ request }) {
     });
   };
 
+  // Under-18s get null: never listed, so no switch. A matched search is off the board anyway.
+  const boardSwitch = request.on_public_board != null && !request.accepted_offer;
+
+  const toggleBoard = () => {
+    router.patch(`/users/pair_requests/${request.id}/public_board`, { on: request.on_public_board ? '0' : '1' }, {
+      preserveScroll: true,
+      onStart: () => setToggling(true),
+      onFinish: () => setToggling(false),
+    });
+  };
+
   return (
     <div className={`mb-6 rounded-2xl border-2 border-black p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:p-6 ${request.paused ? 'bg-black/5' : 'bg-white'}`}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -59,6 +70,12 @@ export default function UserPairRequestCard({ request }) {
             <Power className="h-4 w-4" />
             {request.paused ? 'Switch on' : 'Switch off'}
           </Button>
+          {boardSwitch && (
+            <Button type="button" variant="neutral" size="sm" onClick={toggleBoard} disabled={toggling} aria-pressed={request.on_public_board}>
+              <Globe className="h-4 w-4" />
+              {request.on_public_board ? 'Hide from public board' : 'Show on public board'}
+            </Button>
+          )}
           {request.share_path && (
             <Button type="button" variant="neutral" size="sm" aria-expanded={sharing} onClick={() => setSharing(!sharing)}>
               <Share2 className="h-4 w-4" />
@@ -88,6 +105,13 @@ export default function UserPairRequestCard({ request }) {
         <Badge variant="neutral" className="ml-2 mt-3 rounded-full">
           <EyeOff className="h-3.5 w-3.5" />
           Off: hidden from others
+        </Badge>
+      )}
+
+      {boardSwitch && request.on_public_board && !request.paused && (
+        <Badge variant="neutral" className="ml-2 mt-3 rounded-full">
+          <Globe className="h-3.5 w-3.5" />
+          On the public board
         </Badge>
       )}
 

@@ -2,17 +2,18 @@
 <html lang="en">
   <head>
     <% page_title = content_for(:title) || "Pairin - Find a coding buddy or pair programming partner to learn with" %>
+    <% page_canonical = canonical_url(content_for(:canonical_path).presence || request.path) %>
     <% page_description = content_for(:description) || "Post what you want to learn, talk to the people who apply, and commit when it's a good fit. Find a coding buddy or pair programming partner on Pairin. It's free to use." %>
     <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="<%= page_description %>" />
-    <link rel="canonical" href="<%= canonical_url %>">
+    <link rel="canonical" href="<%= page_canonical %>">
 
     <meta property="og:type" content="<%= content_for(:og_type) || "website" %>">
     <meta property="og:site_name" content="Pairin">
     <meta property="og:title" content="<%= page_title %>">
     <meta property="og:description" content="<%= page_description %>">
-    <meta property="og:url" content="<%= canonical_url %>">
+    <meta property="og:url" content="<%= page_canonical %>">
     <meta property="og:image" content="<%= image_url(content_for(:og_image).presence || "og-default.png") %>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">

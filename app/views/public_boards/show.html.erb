@@ -1,0 +1,73 @@
+<% kind_label = @kind && PairRequest::KINDS.fetch(@kind)[:label] %>
+<% heading = kind_label ? "Open #{kind_label.downcase} searches" : "Open partner searches" %>
+<% content_for :title, "#{heading} - Pairin" %>
+<% content_for :description, "People looking for a #{kind_label&.downcase || "coding buddy or learning partner"} right now. Read what they want to do and apply for free." %>
+<%# Filtered by tag shares the canonical of its kind; each page of results keeps its own. %>
+<% content_for :canonical_path, public_board_path({ kind: @kind, page: (@pagy.page if @pagy.page > 1) }.compact) %>
+<% post_href = new_user_registration_path(ref: "board") %>
+
+<%= render "blog/header" %>
+
+<main class="px-6 md:px-16 lg:px-24 py-14 md:py-20 bg-yellow-50 min-h-screen">
+  <h1 class="font-display font-extrabold text-4xl md:text-5xl tracking-tight leading-tight mb-3"><%= heading %></h1>
+  <p class="text-gray-700 text-lg leading-relaxed mb-8 max-w-2xl">
+    These people are looking for a partner right now. Apply to one, or post your own search and let people come to you.
+  </p>
+
+  <%= form_with url: public_board_path, method: :get, local: true, class: "flex flex-wrap items-end gap-3 mb-10" do %>
+    <div>
+      <label for="kind" class="block text-sm font-bold mb-1">Kind of partner</label>
+      <select name="kind" id="kind" class="rounded-md border-2 border-black bg-white px-3 py-2 text-sm">
+        <option value="">Any kind</option>
+        <% PairRequest.kind_options.each do |option| %>
+          <option value="<%= option[:value] %>" <%= "selected" if option[:value] == @kind %>><%= option[:label] %></option>
+        <% end %>
+      </select>
+    </div>
+    <% if @tags.any? %>
+      <div>
+        <label for="tag" class="block text-sm font-bold mb-1">Topic</label>
+        <select name="tag" id="tag" class="rounded-md border-2 border-black bg-white px-3 py-2 text-sm">
+          <option value="">Any topic</option>
+          <% @tags.each do |name| %>
+            <option value="<%= name %>" <%= "selected" if name == @tag %>><%= name %></option>
+          <% end %>
+        </select>
+      </div>
+    <% end %>
+    <button type="submit" class="font-headline font-bold text-sm px-4 py-2 rounded-md border-2 border-black bg-purple text-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">Filter</button>
+    <% if @kind || @tag %>
+      <%= link_to "Clear", public_board_path, class: "text-sm font-bold text-purple underline py-2" %>
+    <% end %>
+  <% end %>
+
+  <% if @searches.any? %>
+    <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 list-none">
+      <%= render partial: "public_boards/card", collection: @searches, as: :search %>
+    </ul>
+
+    <% if @pagy.prev || @pagy.next %>
+      <nav aria-label="More searches" class="mt-10 flex gap-4 font-bold">
+        <% if @pagy.prev %>
+          <%= link_to "← Newer", public_board_path({ kind: @kind, tag: @tag, page: (@pagy.prev if @pagy.prev > 1) }.compact), class: "text-purple underline" %>
+        <% end %>
+        <% if @pagy.next %>
+          <%= link_to "Older →", public_board_path({ kind: @kind, tag: @tag, page: @pagy.next }.compact), class: "text-purple underline" %>
+        <% end %>
+      </nav>
+    <% end %>
+  <% else %>
+    <div class="bg-white border-2 border-black rounded-xl p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-w-xl">
+      <p class="font-bold">No open searches<%= " like that" if @kind || @tag %> right now.</p>
+      <p class="mt-1 text-gray-600">Post yours and be the first people find.</p>
+    </div>
+  <% end %>
+
+  <div class="mt-14 border-t-2 border-black/10 pt-8 max-w-2xl">
+    <h2 class="font-display font-extrabold text-2xl tracking-tight mb-2">Not quite what you want?</h2>
+    <p class="text-gray-700 mb-5">Post a search saying what you want to do and how long you'd like to commit. People apply, you talk first, and you only commit if it's a good fit. It's free.</p>
+    <a href="<%= post_href %>" class="inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-orange text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none">Post your search &rarr;</a>
+  </div>
+</main>
+
+<%= render "home/footer" %>

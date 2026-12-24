@@ -160,6 +160,11 @@ class KindPage
     PairRequest.public_send("kind_#{kind}").switched_on.where.missing(:partnership).where(user: User.adults).count
   end
 
+  # The newest searches of this kind on the public board, for the page's block.
+  def latest_searches(limit: 4)
+    PairRequest.on_public_board.public_send("kind_#{kind}").includes(:user, :tags).order(created_at: :desc, id: :desc).limit(limit)
+  end
+
   def show_count?
     open_searches >= SHOW_COUNT_FROM
   end

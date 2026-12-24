@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+  <body style="margin: 0; padding: 32px 16px; background-color: #ffffff; color: #1f2937; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 16px; line-height: 24px">
+    <div style="max-width: 560px; margin: 0 auto">
+      <p>Hi<%= " #{@user.name.split.first}" if @user.name.present? %>,</p>
+      <p>Pairin now has a public board of open partner searches, at <a href="<%= public_board_url %>" style="color: #4338ca">pairin.dev/searches</a>. Anyone can read it without an account, so more people find your search and apply.</p>
+      <% if @searches.size == 1 %>
+        <p>Your search, "<%= @searches.first.subject %>", isn't on it, because you posted it before the board existed. If you'd like it there, click "Show on public board" next to it.</p>
+      <% else %>
+        <p>Your searches aren't on it, because you posted them before the board existed. If you'd like them there, click "Show on public board" next to each one.</p>
+      <% end %>
+      <p style="margin: 24px 0">
+        <a href="<%= users_pair_requests_url %>" style="display: inline-block; border: 2px solid #000001; border-radius: 12px; background-color: #FF8B37; padding: 12px 24px; font-weight: 600; color: #000001; text-decoration: none">See your searches</a>
+      </p>
+      <p>The board shows the subject, kind, commitment, tags and your first name. Never your full name, profile or email. You can take a search off it any time.</p>
+      <p>If you'd rather not, there's nothing to do.</p>
+      <p>Jovica, for the Pairin team</p>
+      <p style="margin-top: 32px; font-size: 12px; color: #475569">
+        You're getting this because you have an open partner search on <a href="https://pairin.dev" style="color: #475569">Pairin</a>.
+        <a href="<%= @unsubscribe_url %>" style="color: #475569">Unsubscribe from announcements</a>
+      </p>
+    </div>
+  </body>
+</html>

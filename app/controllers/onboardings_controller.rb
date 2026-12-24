@@ -15,7 +15,8 @@ class OnboardingsController < ApplicationController
       name: current_user.name,
       level: current_user.level,
       about: current_user.about,
-      timezone: current_user.timezone
+      timezone: current_user.timezone,
+      canBePublic: current_user.adult?
     }
   end
 

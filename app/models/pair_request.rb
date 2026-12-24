@@ -37,6 +37,11 @@ class PairRequest < ApplicationRecord
   validates :description, :subject, presence: true
 
   scope :switched_on, -> { where(paused_at: nil) }
+  # The signed-out board (#290): open searches by adults whose posters left
+  # "Show on the public board" ticked. Same rules as a share link, plus the switch.
+  scope :on_public_board, -> {
+    switched_on.where(on_public_board: true).where.missing(:partnership).where(user: User.adults.where(suspended_at: nil))
+  }
   # Only searches from the viewer's own age group, and nobody they've blocked or been blocked by.
   scope :visible_to, ->(user) { where(user_id: user.same_age_group.select(:id)).where.not(user_id: user.blocked_user_ids) }
 
