@@ -7,5 +7,6 @@ module Users
     alias_method :resume?, :pause?
     alias_method :edit?, :pause?
     alias_method :update?, :pause?
+    alias_method :public_board?, :pause?
   end
 end

@@ -13,6 +13,12 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
     xml.priority "0.7"
   end
 
+  xml.url do
+    xml.loc canonical_url(public_board_path)
+    xml.changefreq "daily"
+    xml.priority "0.8"
+  end
+
   @posts.each do |post|
     xml.url do
       xml.loc canonical_url(blog_post_path(post))

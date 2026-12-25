@@ -55,6 +55,7 @@ Rails.application.routes.draw do
     resources :pair_requests do
       patch :pause, on: :member
       patch :resume, on: :member
+      patch :public_board, on: :member
     end
   end
 
@@ -94,6 +95,9 @@ Rails.application.routes.draw do
 
   # Emails sent before replies needed sign-in linked here.
   get "offers/confirm/:token", to: redirect("/conversations")
+
+  # Open searches, readable with no account (#290). Signed-in people get /pair_requests.
+  get "searches" => "public_boards#show", as: :public_board
 
   # A partner search's shareable link, readable with no account.
   get "s/:token", to: "public_searches#show", as: :public_search

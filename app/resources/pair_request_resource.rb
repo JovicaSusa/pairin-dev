@@ -6,6 +6,11 @@ class PairRequestResource < ApplicationResource
     "/s/#{pair_request.share_token}" if pair_request.taking_applications? && pair_request.shareable?
   end
 
+  # Whether it's listed on the signed-out board; nil for under-18s, who never are.
+  attribute :on_public_board do |pair_request|
+    pair_request.on_public_board if pair_request.shareable?
+  end
+
   attribute :paused do |pair_request|
     pair_request.paused?
   end

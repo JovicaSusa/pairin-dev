@@ -179,7 +179,7 @@ function WeeklyHours({ weekdays, windows, onChange, timezone, onTimezone }) {
 // partner search keeps them; only the name is required (#262).
 const PROFILE_STEPS = 3;
 
-export default function Onboarding({ tags, levels, commitments, weekdays, name, level, about, timezone }) {
+export default function Onboarding({ tags, levels, commitments, weekdays, name, level, about, timezone, canBePublic }) {
   const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
   // The column defaults to UTC, so UTC usually means "never set": use the browser's zone.
   const startingZone = timezone === "UTC" && detected ? detected : timezone;
@@ -318,6 +318,12 @@ export default function Onboarding({ tags, levels, commitments, weekdays, name, 
 
       <h1 className="mb-5 text-3xl">{current.title}</h1>
       {current.body}
+
+      {last && canBePublic && (
+        <p className="mt-4 text-sm text-black/65">
+          Your search will be on the public board with your first name only. You can hide it any time from My searches.
+        </p>
+      )}
 
       {firstError && <div className="mt-4 text-sm font-bold text-red">{firstError}</div>}
 

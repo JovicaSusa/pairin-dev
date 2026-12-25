@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 // The fields of a partner search, shared by New and Edit. The parent owns the
 // useForm state; `data` and `setData` come straight from it.
-export default function PairRequestForm({ data, setData, errors, processing, tags, kinds, commitments, onSubmit, submitLabel, processingLabel }) {
+export default function PairRequestForm({ data, setData, errors, processing, tags, kinds, commitments, canBePublic, onSubmit, submitLabel, processingLabel }) {
   const addTag = () => {
     setData('taggings_attributes', [...data.taggings_attributes, { tag_attributes: { name: '' } }]);
   };
@@ -151,6 +151,23 @@ export default function PairRequestForm({ data, setData, errors, processing, tag
           </div>
         </div>
       </div>
+
+      {canBePublic && (
+        <label className="pair_request_on_public_board mt-8 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-black bg-yellow-50 p-4">
+          <input
+            type="checkbox"
+            checked={data.on_public_board}
+            onChange={e => setData('on_public_board', e.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            <span className="block text-sm font-bold">Show on the public board</span>
+            <span className="block text-xs text-black/65">
+              Anyone can see this search on pairin.dev/searches and in search engines, with your first name only. Your full name, profile and email stay private.
+            </span>
+          </span>
+        </label>
+      )}
 
       <Button type="submit" size="lg" disabled={processing} className="mt-12 self-center">
         {processing ? processingLabel : submitLabel}

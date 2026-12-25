@@ -88,4 +88,7 @@ jobs:
           MISSION_CONTROL_NAME: ${{ secrets.MISSION_CONTROL_NAME }}
           MISSION_CONTROL_PASSWORD: ${{ secrets.MISSION_CONTROL_PASSWORD }}
           HONEYBADGER_API_KEY: ${{ secrets.HONEYBADGER_API_KEY }}
-        run: bundle exec kamal deploy --version=$VERSION
+        run: |
+          bundle exec kamal deploy --version=$VERSION
+          # Tell Bing about new blog posts; never fails the deploy.
+          bundle exec kamal app exec --reuse "bin/rails index_now:ping" || true

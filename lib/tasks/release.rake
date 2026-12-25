@@ -30,6 +30,37 @@ namespace :release do
     end
   end
 
+  desc "Ask owners of searches from before the public board to put them on it. Reports only, unless APPLY=1. LIMIT=50 sends one batch. TEST_EMAIL=you@example.com sends one copy to that account only."
+  task send_board_invite: :environment do
+    task = Release::SendBoardInvite.new
+
+    if (email = ENV["TEST_EMAIL"].presence)
+      user = User.find_by(email:) || abort("No user with the email #{email}")
+      # Sent now rather than queued, so it arrives without a jobs worker and any error shows here.
+      LaunchMailer.with(user:).board_invite.deliver_now
+      puts "Sent a test copy to #{email}. Nobody is marked as sent."
+      next
+    end
+
+    limit = ENV["LIMIT"].presence&.then do |value|
+      number = Integer(value, exception: false)
+      abort "LIMIT must be a whole number above 0, not #{value}" unless number&.positive?
+      number
+    end
+
+    puts "Will receive it:      #{task.recipients.count}"
+    puts "This batch:           #{[ limit, task.recipients.count ].min}" if limit
+    puts "Already sent to:      #{task.sent_count}"
+
+    if ENV["APPLY"] == "1"
+      task.send_all(limit:)
+      puts "\nQueued. Sent to so far: #{task.sent_count}"
+      puts "Still to send: #{task.recipients.count}"
+    else
+      puts "\nNothing sent. Add APPLY=1 to send."
+    end
+  end
+
   desc "Send the launch email. Reports only, unless APPLY=1. LIMIT=50 sends one batch. TEST_EMAIL=you@example.com sends one copy to that account only."
   task send_launch_email: :environment do
     task = Release::SendLaunchEmail.new

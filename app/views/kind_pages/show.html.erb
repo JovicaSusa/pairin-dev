@@ -77,6 +77,18 @@
     </div>
   </section>
 
+  <%# LATEST SEARCHES: real ones from the public board, hidden when there are none %>
+  <% latest = @page.latest_searches.to_a %>
+  <% if latest.any? %>
+    <section class="px-6 md:px-16 lg:px-24 py-14 md:py-16 border-b-4 border-black bg-white">
+      <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">Latest <%= @page.label.downcase %> searches</h2>
+      <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-4 list-none">
+        <%= render partial: "public_boards/card", collection: latest, as: :search %>
+      </ul>
+      <p class="mt-6"><%= link_to "Browse all #{@page.label.downcase} searches →", public_board_path(kind: @page.kind), class: "font-bold text-purple underline" %></p>
+    </section>
+  <% end %>
+
   <%# WHO IT SUITS %>
   <section class="px-6 md:px-16 lg:px-24 py-14 md:py-16 border-b-4 border-black bg-white">
     <h2 class="font-display font-extrabold text-3xl tracking-tight mb-5">Who it suits</h2>

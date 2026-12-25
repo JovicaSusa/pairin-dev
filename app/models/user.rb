@@ -118,6 +118,12 @@ class User < ApplicationRecord
     name.presence || "A Pairin member"
   end
 
+  # The only name shown to people without an account. With no name saved, the
+  # generic fallback rather than its first word ("A").
+  def public_name
+    name.presence&.split&.first || display_name
+  end
+
   # The profile form sends "" for anything not chosen yet, which isn't a valid value.
   normalizes :language, :country, :level, with: ->(value) { value.presence }
 
