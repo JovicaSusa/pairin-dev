@@ -5,8 +5,11 @@ import { Controller } from "@hotwired/stimulus"
 // Buttons stay hidden until this connects, so the page still reads without JS.
 export default class extends Controller {
   static targets = ["clock", "status", "phase", "toggle", "turn", "controls", "link", "copyLinkButton",
-    "scorecard", "scorecardControls", "copied"]
-  static values = { phases: Array, type: String, question: String }
+    "scorecard", "scorecardControls", "copied",
+    "card", "questionBox", "emptyBox", "levelBadge", "questionText", "hintBox", "hint", "linkBox",
+    "levelButton", "anotherButton", "browseLink"]
+  static values = { phases: Array, type: String, question: String, questions: Array, current: String,
+    level: String, shareBase: String }
 
   connect() {
     this.total = this.phasesValue.reduce((sum, [, minutes]) => sum + minutes * 60, 0)
@@ -14,8 +17,42 @@ export default class extends Controller {
     this.turn = 1
     this.controlsTarget.classList.remove("hidden")
     this.scorecardControlsTarget.classList.remove("hidden")
-    if (this.hasCopyLinkButtonTarget && navigator.clipboard) this.copyLinkButtonTarget.classList.remove("hidden")
     this.render()
+    this.renderQuestion()
+  }
+
+  // "Another question": a random one at the chosen level, never the one on screen.
+  another(event) {
+    event.preventDefault()
+    const pool = this.questionsValue.filter((q) => !this.levelValue || q.level === this.levelValue)
+    const others = pool.filter((q) => q.id !== this.currentValue)
+    const pick = (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))]
+    if (pick) this.show(pick)
+  }
+
+  // A level chip sets the filter, and swaps the question if it isn't at that level.
+  pickLevel(event) {
+    event.preventDefault()
+    this.levelValue = event.currentTarget.dataset.level || ""
+    const current = this.questionsValue.find((q) => q.id === this.currentValue)
+    if (!current || (this.levelValue && current.level !== this.levelValue)) {
+      this.another(event)
+    } else {
+      this.renderQuestion()
+    }
+  }
+
+  // A question from a list. One of another type needs that type's timer and
+  // scorecard, so that link loads the page as usual.
+  choose(event) {
+    const pick = this.questionsValue.find((q) => q.id === event.currentTarget.dataset.id)
+    if (!pick) return
+
+    event.preventDefault()
+    const fromBelow = !this.cardTarget.contains(event.currentTarget)
+    if (this.levelValue && pick.level !== this.levelValue) this.levelValue = ""
+    this.show(pick)
+    if (fromBelow) this.cardTarget.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
   disconnect() {
@@ -95,6 +132,58 @@ export default class extends Controller {
   }
 
   // private
+
+  show(question) {
+    this.currentValue = question.id
+    this.questionValue = question.text
+    this.hintBoxTarget.open = false
+    const params = new URLSearchParams({ q: question.id })
+    if (this.levelValue) params.set("level", this.levelValue.toLowerCase())
+    history.replaceState(history.state, "", `${location.pathname}?${params}#kit`)
+    this.renderQuestion()
+  }
+
+  renderQuestion() {
+    const question = this.questionsValue.find((q) => q.id === this.currentValue)
+    const shown = Boolean(question)
+    this.questionBoxTarget.classList.toggle("hidden", !shown)
+    this.emptyBoxTarget.classList.toggle("hidden", shown)
+    this.linkBoxTarget.classList.toggle("hidden", !shown)
+    if (this.hasCopyLinkButtonTarget) {
+      this.copyLinkButtonTarget.classList.toggle("hidden", !shown || !navigator.clipboard)
+      this.copyLinkButtonTarget.textContent = "Copy link for your partner"
+    }
+
+    if (shown) {
+      this.questionTextTarget.textContent = question.text
+      this.hintTarget.textContent = question.hint
+      this.levelBadgeTarget.textContent = question.level || ""
+      this.levelBadgeTarget.classList.toggle("hidden", !question.level)
+      this.linkTarget.value = `${this.shareBaseValue}?q=${question.id}`
+    }
+
+    if (shown) this.anotherButtonTarget.textContent = "Another question"
+    this.anotherButtonTarget.classList.toggle("bg-orange", !shown)
+    this.anotherButtonTarget.classList.toggle("bg-white", shown)
+
+    this.levelButtonTargets.forEach((button) => {
+      const on = (button.dataset.level || "") === this.levelValue
+      button.classList.toggle("bg-purple", on)
+      button.classList.toggle("text-white", on)
+      button.classList.toggle("bg-white", !on)
+      button.classList.toggle("text-black", !on)
+      if (on) button.setAttribute("aria-current", "true")
+      else button.removeAttribute("aria-current")
+    })
+
+    this.browseLinkTargets.forEach((link) => {
+      const on = link.dataset.id === this.currentValue
+      link.classList.toggle("font-bold", on)
+      link.classList.toggle("text-purple", on)
+      if (on) link.setAttribute("aria-current", "true")
+      else link.removeAttribute("aria-current")
+    })
+  }
 
   render() {
     const seconds = Math.ceil(this.remaining)

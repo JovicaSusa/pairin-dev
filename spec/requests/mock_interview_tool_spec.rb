@@ -53,7 +53,7 @@ RSpec.describe "Mock interview kit", type: :request do
     get "/tools/mock-interview?type=behavioural&q=random"
 
     id = Rack::Utils.parse_query(URI(response.location).query)["q"]
-    expect(response).to redirect_to("/tools/mock-interview?q=#{id}")
+    expect(response).to redirect_to("/tools/mock-interview?q=#{id}#kit")
     expect(MockInterviewKit.question(id).type).to eq("behavioural")
   end
 
@@ -66,6 +66,36 @@ RSpec.describe "Mock interview kit", type: :request do
     end
 
     expect(picks).not_to include(first)
+  end
+
+  it "picks a random question at the chosen level, keeping the level" do
+    get "/tools/mock-interview?type=coding&level=hard&q=random"
+
+    query = Rack::Utils.parse_query(URI(response.location).query)
+    expect(query["level"]).to eq("hard")
+    expect(MockInterviewKit.question(query["q"]).level).to eq("Hard")
+
+    follow_redirect!
+    expect(html.at('[role="group"][aria-label="Level"] [aria-current]').text.strip).to eq("Hard")
+  end
+
+  it "ignores an unknown level" do
+    get "/tools/mock-interview?type=coding&level=impossible&q=random"
+
+    expect(Rack::Utils.parse_query(URI(response.location).query)).not_to have_key("level")
+  end
+
+  it "has a level filter only for coding, and lets you browse every question of the type" do
+    get "/tools/mock-interview?type=coding"
+
+    expect(html.css('[role="group"][aria-label="Level"] a').map { |a| a.text.strip }).to eq(["Any", "Easy", "Medium", "Hard"])
+    browse = html.css('[data-mock-interview-target="browseLink"]').map { |a| a["data-id"] }
+    expect(browse).to match_array(MockInterviewKit.type("coding").questions.map(&:id))
+
+    get "/tools/mock-interview?type=system_design"
+
+    expect(html.at('[role="group"][aria-label="Level"]')).to be_nil
+    expect(html.css('[data-mock-interview-target="browseLink"]').size).to eq(MockInterviewKit.type("system_design").questions.size)
   end
 
   it "asks visitors to sign up with the tool's ref" do
@@ -87,7 +117,7 @@ RSpec.describe "Mock interview kit", type: :request do
 
     links = html.css("a").map { |a| a["href"] }
     MockInterviewKit.types.flat_map(&:questions).each do |question|
-      expect(links).to include("/tools/mock-interview?q=#{question.id}")
+      expect(links).to include("/tools/mock-interview?q=#{question.id}#kit")
     end
   end
 

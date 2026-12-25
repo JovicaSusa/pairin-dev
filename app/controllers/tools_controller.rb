@@ -4,16 +4,22 @@ class ToolsController < ApplicationController
 
   # /tools/mock-interview?type=coding&q=<question id>. The question lives in the
   # URL so both partners can open the same one. q=random picks one of the chosen
-  # type and redirects to its own URL, so it works without JavaScript too.
+  # type (and level, if given) and redirects to its own URL. With JavaScript the
+  # page swaps questions in place; these links are the fallback.
   def mock_interview
     @type = MockInterviewKit.type(params[:type]) || MockInterviewKit.types.first
+    @level = @type.levels.find { |level| level.casecmp?(params[:level].to_s) }
 
     if params[:q] == "random"
-      pick = (@type.questions.map(&:id) - [params[:not]]).sample
-      return redirect_to mock_interview_tool_path(q: pick)
+      pool = @type.questions.select { |question| @level.nil? || question.level == @level }
+      pick = (pool.map(&:id) - [params[:not]]).sample || pool.first.id
+      return redirect_to mock_interview_tool_path(q: pick, level: @level&.downcase, anchor: "kit")
     end
 
     @question = MockInterviewKit.question(params[:q])
-    @type = MockInterviewKit.type(@question.type) if @question
+    return unless @question
+
+    @type = MockInterviewKit.type(@question.type)
+    @level = @type.levels.find { |level| level.casecmp?(params[:level].to_s) }
   end
 end

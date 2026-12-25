@@ -30,7 +30,11 @@ module MockInterviewKit
         ["coding-longest-unique-run", "Medium", "Find the length of the longest part of a string with no repeated characters.", "A sliding window with the last position of each character, O(n)."],
         ["coding-rotate-grid", "Medium", "Rotate a square grid of numbers 90 degrees clockwise, without making a second grid.", "Swap across the diagonal, then reverse each row. Ask them to walk through a 3 by 3 grid."],
         ["coding-top-words", "Medium", "Given a list of words and a number k, return the k most common words.", "Count them, then use a heap of size k or sort the counts. Ask how ties should be ordered."],
-        ["coding-rotated-search", "Medium", "A sorted list was rotated at an unknown point, like [4, 5, 6, 1, 2, 3]. Find a given number in O(log n).", "Binary search: one half is always sorted, so check whether the target falls inside it."]
+        ["coding-rotated-search", "Medium", "A sorted list was rotated at an unknown point, like [4, 5, 6, 1, 2, 3]. Find a given number in O(log n).", "Binary search: one half is always sorted, so check whether the target falls inside it."],
+        ["coding-rainwater", "Hard", "Given the heights of a row of bars, work out how much rainwater collects between them.", "Water above each bar = the lower of the tallest bars to its left and right, minus its height. Two pointers do it in O(n) with no extra lists."],
+        ["coding-merge-sorted-lists", "Hard", "Merge k sorted linked lists into one sorted list.", "Keep the head of each list in a min-heap: O(n log k). Ask how it compares with merging the lists two at a time."],
+        ["coding-word-ladder", "Hard", "Given a start word, an end word and a dictionary, find the fewest one-letter changes from start to end, where every step is a dictionary word.", "Breadth-first search over words. Finding neighbours by changing each letter (or with patterns like \"h*t\") is the slow part to discuss."],
+        ["coding-two-sorted-median", "Hard", "Find the median of two sorted lists together, faster than merging them.", "Binary search for a split in the shorter list so that everything on the left is no bigger than everything on the right: O(log(min(m, n)))."]
       ]
     },
     "behavioural" => {
@@ -80,8 +84,11 @@ module MockInterviewKit
   }.freeze
 
   Question = Data.define(:id, :type, :level, :text, :hint)
+  LEVELS = ["Easy", "Medium", "Hard"].freeze
+
   Type = Data.define(:key, :label, :intro, :phases, :criteria, :questions) do
     def minutes = phases.sum(&:last)
+    def levels = LEVELS & questions.map(&:level)
   end
 
   def self.types
