@@ -55,6 +55,9 @@
     <nav class="flex-col flex-grow mt-4 hidden peer-checked/nav:flex md:flex md:justify-end md:flex-row">
       <ul class="space-y-2 list-none lg:space-y-0 lg:items-center lg:inline-flex">
         <li>
+          <%= link_to "Browse searches", public_board_path, class: "px-2 lg:px-6 py-6 text-sm border-b-2 border-transparent leading-[22px] md:px-3 text-black" %>
+        </li>
+        <li>
           <%= link_to "Blog", blog_path, class: "px-2 lg:px-6 py-6 text-sm border-b-2 border-transparent leading-[22px] md:px-3 text-black" %>
         </li>
         <li>
@@ -110,6 +113,7 @@
         <a href="<%= page.path %>" class="font-bold text-purple underline underline-offset-2"><%= page.short_name %></a>
       <% end %>
     </nav>
+    <p class="mt-2 text-sm">Or <%= link_to "browse open searches", public_board_path, class: "font-bold text-purple underline underline-offset-2" %>.</p>
   </div>
 
   <%# An illustration of a search turning into a chat. The people are made up, so it's labelled. %>

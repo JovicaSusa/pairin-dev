@@ -3,7 +3,7 @@ class Users::PairRequestsController < ApplicationController
   include Alba::Inertia::Controller
   include SearchCards
 
-  before_action :set_and_authorize_own_pair_request, only: [:edit, :update, :pause, :resume]
+  before_action :set_and_authorize_own_pair_request, only: [:edit, :update, :pause, :resume, :public_board]
 
   def index
     @pair_requests = current_user.pair_requests
@@ -21,7 +21,7 @@ class Users::PairRequestsController < ApplicationController
     
     # A kind page's button preselects its kind (#281).
     kind = PairRequest::KINDS.key?(params[:kind]) ? params[:kind] : "learning"
-    render inertia: 'Users/PairRequests/New', props: form_props.merge(kind:)
+    render inertia: 'Users/PairRequests/New', props: form_props.merge(kind:, onPublicBoard: current_user.adult?)
   end
 
   def edit
@@ -32,6 +32,7 @@ class Users::PairRequestsController < ApplicationController
         description: @pair_request.description,
         kind: @pair_request.kind,
         commitment: @pair_request.commitment,
+        on_public_board: @pair_request.on_public_board,
         taggings: @pair_request.taggings.includes(:tag).map { |tagging| { id: tagging.id, name: tagging.tag.name } }
       }
     )
@@ -70,7 +71,22 @@ class Users::PairRequestsController < ApplicationController
     end
   end
 
+  # The "Show on the public board" switch on the user's own search card.
+  # update_columns skips the model's adult-only rule, so it's checked here too.
+  def public_board
+    on = params[:on] == "1" && current_user.adult?
+    @pair_request.update_columns(on_public_board: on, updated_at: Time.current)
+    redirect_to users_pair_requests_path, notice: public_board_notice(on)
+  end
+
   private
+
+  def public_board_notice(on)
+    return "Taken off the public board. Your share link still works." unless on
+    return "It'll be on the public board, with your first name, once you switch it back on." if @pair_request.paused?
+
+    "Shown on the public board, with your first name."
+  end
 
   def set_and_authorize_own_pair_request
     @pair_request = current_user.pair_requests.find(params[:id])
@@ -82,7 +98,9 @@ class Users::PairRequestsController < ApplicationController
     {
       tags: TagResource.new(Tag.select(:id, :name)),
       kinds: PairRequest.kind_options,
-      commitments: PairRequest::COMMITMENTS.map { |value, label| { value:, label: } }
+      commitments: PairRequest::COMMITMENTS.map { |value, label| { value:, label: } },
+      # Under-18s are never on the board, so they get no switch.
+      canBePublic: current_user.adult?
     }
   end
 
@@ -93,6 +111,7 @@ class Users::PairRequestsController < ApplicationController
         :description,
         :kind,
         :commitment,
+        :on_public_board,
         # An id from another search's tagging raises RecordNotFound, so it can't be touched.
         taggings_attributes: [:id, :_destroy, tag_attributes: [:name]]
       )

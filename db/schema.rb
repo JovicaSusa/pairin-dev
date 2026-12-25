@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_10_230000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_24_095647) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "plpgsql"
@@ -109,6 +109,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_230000) do
     t.string "commitment", default: "one_to_three_months", null: false
     t.string "share_token", null: false
     t.string "kind", default: "learning", null: false
+    t.boolean "on_public_board", default: true, null: false
     t.index ["share_token"], name: "index_pair_requests_on_share_token", unique: true
     t.index ["user_id"], name: "index_pair_requests_on_user_id"
   end
@@ -225,6 +226,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_230000) do
     t.bigint "signup_pair_request_id"
     t.datetime "signup_search_taken_at"
     t.datetime "launch_email_sent_at"
+    t.datetime "board_invite_sent_at"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["country"], name: "index_users_on_country"
     t.index ["date_of_birth"], name: "index_users_on_date_of_birth"

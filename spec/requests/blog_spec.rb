@@ -92,6 +92,7 @@ RSpec.describe "Blog", type: :request do
       expect(locs).to contain_exactly(
         "https://pairin.dev/",
         "https://pairin.dev/blog",
+        "https://pairin.dev/searches",
         *BlogPost.all.map { |post| "https://pairin.dev/blog/#{post.slug}" },
         *KindPage.all.map { |page| "https://pairin.dev#{page.path}" },
         "https://pairin.dev/privacy",
