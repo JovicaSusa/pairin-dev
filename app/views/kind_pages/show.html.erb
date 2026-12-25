@@ -114,6 +114,12 @@
       <a href="<%= cta_href %>" class="font-headline font-bold text-purple underline"><%= cta_label %> &rarr;</a>
       <span class="text-sm text-gray-600">and choose "<%= @page.label %>".</span>
     </p>
+    <% if @page.tool %>
+      <p class="mt-3 text-sm">
+        <a href="<%= @page.tool[:path] %>" class="font-bold text-purple underline"><%= @page.tool[:label] %></a>:
+        <span class="text-gray-600"><%= @page.tool[:hint] %>.</span>
+      </p>
+    <% end %>
   </section>
 
   <%# HOW PAIRIN WORKS %>

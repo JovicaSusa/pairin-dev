@@ -26,6 +26,8 @@ Book 60 minutes. Each of you is interviewed for about 30 minutes, then you swap.
 
 Keep it specific and short: one thing to keep doing, one thing to change. "You started coding before saying your approach" is more useful than "communication could be better".
 
+If you'd rather not set this up yourselves, our free [mock interview kit](/tools/mock-interview) has questions to pick from, a timer for each turn and this four-part scorecard, with nothing to sign up for.
+
 **After the session**, write the feedback down somewhere you both can see it. This is where a regular partner pays off. Next week, the interviewer can check whether the thing to change actually changed, and pick a question that tests it.
 
 ## Behavioural and system design rounds
