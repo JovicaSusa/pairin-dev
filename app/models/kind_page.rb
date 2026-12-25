@@ -8,7 +8,6 @@ class KindPage
   PAGES = {
     "mock_interviews" => {
       short_name: "Mock interviews",
-      tool: { label: "Free mock interview kit", hint: "questions, a timer for each turn and a scorecard", path: "/tools/mock-interview" },
       example: {
         search: "React interview prep", tags: ["React", "JavaScript"], commitment: "A few weeks",
         messages: [["Priya", "I'm preparing for frontend roles too. Want to do two rounds a week?"], ["Tom", "Yes. Tuesday at 7? You interview me first, I'll pick a question for you."]],
@@ -149,8 +148,6 @@ class KindPage
   def label = PairRequest::KINDS.fetch(kind)[:label]
   def hint = PairRequest::KINDS.fetch(kind)[:hint]
   def steps = StarterGuide.new(kind).steps
-  # A free tool for this kind, if there is one: { label:, hint:, path: }.
-  def tool = @page[:tool]
   def ref = "#{path.delete_prefix('/')}-page"
 
   def others

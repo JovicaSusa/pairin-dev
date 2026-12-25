@@ -121,14 +121,15 @@ RSpec.describe "Mock interview kit", type: :request do
     end
   end
 
-  it "is linked from the mock interview partner page and the how-to post" do
+  it "is linked from the mock interview start guide (also on the partner page) and the how-to post" do
     get "/mock-interview-partner"
-    expect(Nokogiri::HTML(response.body).css("a").map { |a| a["href"] }).to include("/tools/mock-interview")
+    steps = Nokogiri::HTML(response.body).at("#how-to-run-it")
+    expect(steps.css("a").map { |a| a["href"] }).to include("https://pairin.dev/tools/mock-interview")
 
     get "/blog/how-to-run-a-mock-interview"
     expect(Nokogiri::HTML(response.body).css("article a").map { |a| a["href"] }).to include("/tools/mock-interview")
 
     get "/code-review-partner"
-    expect(Nokogiri::HTML(response.body).css("a").map { |a| a["href"] }).not_to include("/tools/mock-interview")
+    expect(Nokogiri::HTML(response.body).css("a").map { |a| a["href"] }).not_to include("https://pairin.dev/tools/mock-interview")
   end
 end
