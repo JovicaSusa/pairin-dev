@@ -1,0 +1,223 @@
+<% content_for :title, "Free Mock Interview Kit: Questions, Timer and Scorecard - Pairin" %>
+<% content_for :description, "Practise coding, behavioural or system design interviews with a partner. Pick a question, run a 30-minute timer and fill in a scorecard. Free, no account needed." %>
+<% content_for :og_image, "og-mock_interviews.png" %>
+<% content_for :head do %>
+  <%= vite_javascript_tag "tools" %>
+<% end %>
+<% ref = "tool-mock-interview" %>
+<% cta_href = user_signed_in? ? new_users_pair_request_path(kind: "mock_interviews", ref:) : new_user_registration_path(ref:) %>
+<% button = "inline-block font-headline font-bold text-sm px-5 py-2.5 rounded-md border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none cursor-pointer" %>
+<% share_url = canonical_url(mock_interview_tool_path(q: @question&.id)) %>
+
+<%= render "blog/header" %>
+
+<main data-controller="mock-interview" data-mock-interview-phases-value="<%= @type.phases.to_json %>" data-mock-interview-type-value="<%= @type.key %>" data-mock-interview-question-value="<%= @question&.text %>" data-mock-interview-current-value="<%= @question&.id %>" data-mock-interview-level-value="<%= @level %>" data-mock-interview-questions-value="<%= @type.questions.map(&:to_h).to_json %>" data-mock-interview-share-base-value="<%= canonical_url(mock_interview_tool_path) %>">
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-yellow-50">
+    <span class="inline-flex items-center gap-2 text-xs font-bold text-purple uppercase tracking-widest mb-3">
+      <%= kind_icon("mock_interviews", css_class: "h-4 w-4") %> Free tool
+    </span>
+    <h1 class="font-display font-extrabold text-4xl md:text-5xl tracking-tight leading-tight mb-4">Mock interview kit</h1>
+    <p class="text-gray-700 text-lg leading-relaxed max-w-2xl">
+      For two people taking turns. Pick a question, run the timer and fill in the scorecard: 30 minutes each, with feedback in the last five.
+      Free, no account needed, and nothing is saved.
+    </p>
+  </section>
+
+  <section id="kit" class="px-6 md:px-16 lg:px-24 py-10 md:py-14 border-b-4 border-black bg-white scroll-mt-0">
+    <nav aria-label="Interview type" class="flex flex-wrap gap-2 mb-6">
+      <% MockInterviewKit.types.each do |type| %>
+        <% current = type.key == @type.key %>
+        <a
+          href="<%= mock_interview_tool_path(type: type.key, anchor: "kit") %>"
+          class="font-bold text-sm px-4 py-2 rounded-md border-2 border-black <%= current ? "bg-purple text-white" : "bg-white text-black hover:bg-yellow-50" %>"
+          <%= "aria-current=page" if current %>
+        ><%= type.label %></a>
+      <% end %>
+    </nav>
+    <p class="text-gray-600 mb-6 max-w-2xl"><%= @type.intro %></p>
+
+    <div class="grid gap-8 lg:grid-cols-5 lg:items-start">
+      <%# QUESTION: the links work without JavaScript; with it, the controller swaps the question in place. %>
+      <div class="lg:col-span-3 bg-yellow-50 border-2 border-black rounded-xl p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] scroll-mt-6" data-mock-interview-target="card">
+        <h2 class="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3">The question</h2>
+
+        <div class="<%= "hidden" unless @question %>" data-mock-interview-target="questionBox">
+          <span class="inline-block bg-orange text-black text-xs font-bold px-2 py-1 rounded border border-black mb-3 <%= "hidden" unless @question&.level %>" data-mock-interview-target="levelBadge"><%= @question&.level %></span>
+          <p class="font-display font-bold text-2xl text-black leading-snug mb-5" data-mock-interview-target="questionText"><%= @question&.text %></p>
+          <details class="bg-white border-2 border-black rounded-lg p-4 mb-5" data-mock-interview-target="hintBox">
+            <summary class="font-bold text-sm cursor-pointer">Interviewer only: a hint and a follow-up</summary>
+            <p class="text-sm text-gray-700 leading-relaxed mt-2" data-mock-interview-target="hint"><%= @question&.hint %></p>
+          </details>
+        </div>
+
+        <p class="text-gray-700 leading-relaxed mb-5 <%= "hidden" if @question %>" data-mock-interview-target="emptyBox">
+          Ideally the interviewer picks the question before the session and reads its hint, so the candidate sees it for the first time in the interview.
+          There are <%= @type.questions.size %> <%= @type.label.downcase %> questions in the kit.
+        </p>
+
+        <% if @type.levels.any? %>
+          <div class="flex flex-wrap items-center gap-2 mb-4" role="group" aria-label="Level">
+            <span class="text-sm font-bold mr-1">Level:</span>
+            <% [nil, *@type.levels].each do |level| %>
+              <% current = level == @level %>
+              <a
+                href="<%= mock_interview_tool_path(type: @type.key, level: level&.downcase, q: "random", not: @question&.id, anchor: "kit") %>"
+                rel="nofollow"
+                class="text-sm font-bold px-3 py-1 rounded-md border-2 border-black <%= current ? "bg-purple text-white" : "bg-white text-black hover:bg-yellow-100" %>"
+                data-mock-interview-target="levelButton"
+                data-level="<%= level %>"
+                data-action="mock-interview#pickLevel"
+                <%= "aria-current=true" if current %>
+              ><%= level || "Any" %></a>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="flex flex-wrap gap-3 items-center">
+          <a
+            href="<%= mock_interview_tool_path(type: @type.key, level: @level&.downcase, q: "random", not: @question&.id, anchor: "kit") %>"
+            rel="nofollow"
+            class="<%= button %> <%= @question ? "bg-white" : "bg-orange" %> text-black"
+            data-mock-interview-target="anotherButton"
+            data-action="mock-interview#another"
+          ><%= @question ? "Another question" : "Pick a #{@type.label.downcase} question" %></a>
+          <button type="button" data-action="mock-interview#copyLink" class="<%= button %> bg-purple text-white hidden" data-mock-interview-target="copyLinkButton">Copy link for your partner</button>
+        </div>
+
+        <label class="block mt-4 text-sm text-gray-600 <%= "hidden" unless @question %>" data-mock-interview-target="linkBox">
+          Or send this link, so you both see the same question:
+          <input type="text" readonly value="<%= share_url %>" data-mock-interview-target="link" class="mt-1 block w-full text-sm border-2 border-black rounded-md px-3 py-2 bg-white" onclick="this.select()">
+        </label>
+
+        <details class="mt-5 bg-white border-2 border-black rounded-lg p-4">
+          <summary class="font-bold text-sm cursor-pointer">Browse all <%= @type.questions.size %> <%= @type.label.downcase %> questions</summary>
+          <% (@type.levels.presence || [nil]).each do |level| %>
+            <% if level %><h3 class="text-xs font-bold text-gray-600 uppercase tracking-widest mt-4 mb-2"><%= level %></h3><% end %>
+            <ul class="flex flex-col gap-1.5 list-none <%= "mt-3" unless level %>">
+              <% @type.questions.select { |question| question.level == level }.each do |question| %>
+                <li>
+                  <a
+                    href="<%= mock_interview_tool_path(q: question.id, anchor: "kit") %>"
+                    class="text-sm leading-relaxed underline decoration-gray-400 hover:decoration-purple <%= "font-bold text-purple" if question == @question %>"
+                    data-mock-interview-target="browseLink"
+                    data-id="<%= question.id %>"
+                    data-action="mock-interview#choose"
+                  ><%= question.text %></a>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+        </details>
+      </div>
+
+      <%# TIMER %>
+      <div class="lg:col-span-2 bg-white border-2 border-black rounded-xl p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div class="flex items-baseline justify-between mb-2">
+          <h2 class="text-xs font-bold text-gray-600 uppercase tracking-widest">Timer</h2>
+          <p class="text-sm font-bold" data-mock-interview-target="turn">Turn 1 of 2</p>
+        </div>
+        <p class="font-display font-extrabold text-6xl tabular-nums mb-1" data-mock-interview-target="clock" aria-live="off"><%= @type.minutes %>:00</p>
+        <p class="text-sm font-bold text-purple mb-4" data-mock-interview-target="status" aria-live="polite">Press start when the candidate hears the question.</p>
+        <ol class="text-sm flex flex-col gap-1 mb-5 list-none">
+          <% @type.phases.each_with_index do |(name, minutes), i| %>
+            <li class="flex justify-between gap-3 px-2 py-1 rounded border-2 border-transparent" data-mock-interview-target="phase">
+              <span><%= name %></span><span class="text-gray-600 tabular-nums"><%= minutes %> min</span>
+            </li>
+          <% end %>
+        </ol>
+        <div class="flex flex-wrap gap-3 hidden" data-mock-interview-target="controls">
+          <button type="button" data-action="mock-interview#toggle" data-mock-interview-target="toggle" class="<%= button %> bg-orange text-black">Start</button>
+          <button type="button" data-action="mock-interview#reset" class="<%= button %> bg-white text-black">Reset</button>
+          <button type="button" data-action="mock-interview#swap" class="<%= button %> bg-white text-black">Swap roles</button>
+        </div>
+        <noscript><p class="text-sm text-gray-600">The timer needs JavaScript. A phone timer set to <%= @type.minutes %> minutes works too.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <%# SCORECARD %>
+  <section class="px-6 md:px-16 lg:px-24 py-10 md:py-14 border-b-4 border-black bg-yellow-50">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-2">Scorecard</h2>
+    <p class="text-gray-600 mb-6 max-w-2xl">The interviewer fills this in during the last five minutes. Keep it to one thing to keep doing and one thing to change.</p>
+
+    <form class="max-w-3xl bg-white border-2 border-black rounded-xl p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" data-mock-interview-target="scorecard" onsubmit="return false">
+      <% @type.criteria.each_with_index do |(name, description), i| %>
+        <fieldset class="border-b-2 border-gray-200 pb-4 mb-4" data-criterion="<%= name %>">
+          <legend class="font-bold"><%= name %></legend>
+          <p class="text-sm text-gray-600 mb-2"><%= description %></p>
+          <div class="flex flex-wrap gap-2">
+            <% MockInterviewKit::RATINGS.each_with_index do |rating, score| %>
+              <label class="cursor-pointer">
+                <input type="radio" name="criterion-<%= i %>" value="<%= rating %>" class="peer sr-only">
+                <span class="inline-block text-sm font-bold px-3 py-1.5 rounded-md border-2 border-black bg-white peer-checked:bg-purple peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-orange"><%= score + 1 %> · <%= rating %></span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+      <label class="block font-bold mb-1" for="keep-doing">Keep doing</label>
+      <textarea id="keep-doing" name="keep" rows="2" class="block w-full border-2 border-black rounded-md px-3 py-2 mb-4" placeholder="You said your approach before writing any code."></textarea>
+      <label class="block font-bold mb-1" for="change-next">Change next time</label>
+      <textarea id="change-next" name="change" rows="2" class="block w-full border-2 border-black rounded-md px-3 py-2 mb-5" placeholder="Test with an empty list before saying you're done."></textarea>
+      <div class="flex flex-wrap gap-3 items-center hidden" data-mock-interview-target="scorecardControls">
+        <button type="button" data-action="mock-interview#copyFeedback" class="<%= button %> bg-purple text-white">Copy feedback</button>
+        <button type="button" data-action="mock-interview#clear" class="<%= button %> bg-white text-black">Clear</button>
+        <span class="text-sm font-bold text-green-700" data-mock-interview-target="copied" aria-live="polite"></span>
+      </div>
+      <p class="text-sm text-gray-600 mt-3">Paste the feedback somewhere you both can see it, so next week you can check whether the change happened.</p>
+    </form>
+  </section>
+
+  <%# CTA %>
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-purple text-white">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-3">No one to practise with?</h2>
+    <p class="text-lg leading-relaxed max-w-2xl mb-6">
+      Post a mock interview search on Pairin. People preparing at the same time apply, you chat first, and only commit if it's a good fit. Free.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="<%= cta_href %>" class="inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-orange text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none">Post a mock interview search &rarr;</a>
+      <a href="<%= mock_interviews_page_path %>" class="inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none">How mock interview partners work</a>
+    </div>
+  </section>
+
+  <%# HOW TO USE IT %>
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-white">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">How to use it</h2>
+    <ol class="grid gap-4 md:grid-cols-3 list-none max-w-5xl">
+      <% [
+        ["Before the session", "The interviewer picks a question, reads the hint and sends the link. The candidate doesn't open it until the interview."],
+        ["During the turn", "Start the timer when the question is read out. The candidate talks the whole time, and the interviewer mostly listens."],
+        ["Last five minutes", "The interviewer fills in the scorecard and copies the feedback. Then swap roles and do it again."]
+      ].each_with_index do |(heading, body), i| %>
+        <li class="border-2 border-black rounded-xl bg-yellow-50 p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <span class="font-display font-extrabold text-2xl text-purple"><%= i + 1 %></span>
+          <p class="font-bold mt-1"><%= heading %></p>
+          <p class="text-sm text-gray-600 mt-1"><%= body %></p>
+        </li>
+      <% end %>
+    </ol>
+    <p class="mt-6 text-sm">More on the format, feedback and adapting it: <%= link_to "How to run a mock interview with a partner", blog_post_path("how-to-run-a-mock-interview"), class: "font-bold text-purple underline" %>.</p>
+  </section>
+
+  <%# EVERY QUESTION %>
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-yellow-50">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">Every question in the kit</h2>
+    <div class="grid gap-8 lg:grid-cols-3">
+      <% MockInterviewKit.types.each do |type| %>
+        <div>
+          <h3 class="font-display font-bold text-xl mb-3"><%= type.label %></h3>
+          <ul class="flex flex-col gap-2 list-none">
+            <% type.questions.each do |question| %>
+              <li class="text-sm leading-relaxed">
+                <a href="<%= mock_interview_tool_path(q: question.id, anchor: "kit") %>" class="text-black underline decoration-gray-400 hover:decoration-purple" data-id="<%= question.id %>" data-action="mock-interview#choose"><%= question.text %></a>
+                <% if question.level %><span class="text-gray-600">(<%= question.level %>)</span><% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</main>
+
+<%= render "home/footer" %>
