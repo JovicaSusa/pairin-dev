@@ -98,7 +98,71 @@ RSpec.describe "Public board of open searches", type: :request do
     it "says so when nothing matches" do
       get public_board_path(kind: "code_review")
 
-      expect(response.body).to include("No open searches like that right now.")
+      expect(response.body).to include("No public searches like that right now.")
+    end
+  end
+
+  describe "searches only members see" do
+    def note = Nokogiri::HTML(response.body).at("main").text.squish
+
+    it "counts open adult searches kept off the board, so a short board isn't read as all there is" do
+      create(:pair_request, subject: "Private one", on_public_board: false)
+      create(:pair_request, subject: "Private two", on_public_board: false)
+      create(:pair_request, subject: "Off and private", on_public_board: false).switch_off!
+      partner_up(create(:pair_request, subject: "Partnered and private", on_public_board: false))
+      create(:pair_request, subject: "Minor", user: create(:user, date_of_birth: 17.years.ago.to_date))
+      create(:pair_request, subject: "Suspended", on_public_board: false, user: create(:user).tap { |u| u.update_columns(suspended_at: Time.current) })
+
+      get public_board_path
+
+      expect(subjects).to eq(["Python buddy"])
+      expect(note).to include("Members can see 2 more open searches.")
+      expect(Nokogiri::HTML(response.body).css("main a").map { |a| a["href"] })
+        .to include(new_user_registration_path(ref: "board-members-only"))
+    end
+
+    it "counts within the chosen kind, in the singular for one" do
+      create(:pair_request, kind: "mock_interviews", on_public_board: false)
+      create(:pair_request, kind: "learning", on_public_board: false)
+
+      get public_board_path(kind: "mock_interviews")
+
+      expect(note).to include("Members can see 1 more open search like that.")
+    end
+
+    it "counts within the chosen topic" do
+      python = create(:tag, name: "python")
+      create(:tagging, taggable: create(:pair_request, on_public_board: false), tag: python)
+      create(:pair_request, on_public_board: false)
+
+      get public_board_path(tag: "python")
+
+      expect(note).to include("Members can see 1 more open search like that.")
+    end
+
+    it "reads well for every kind" do
+      PairRequest::KINDS.each_key do |kind|
+        create(:pair_request, kind:, on_public_board: false)
+
+        get public_board_path(kind:)
+
+        expect(note).to include("Members can see 1 more open search like that.")
+      end
+    end
+
+    it "shows the count even when nothing public matches" do
+      create(:pair_request, kind: "code_review", on_public_board: false)
+
+      get public_board_path(kind: "code_review")
+
+      expect(note).to include("No public searches like that right now.")
+      expect(note).to include("Members can see 1 more open search like that.")
+    end
+
+    it "says nothing when every open search is public" do
+      get public_board_path
+
+      expect(note).not_to include("Members can see")
     end
   end
 
