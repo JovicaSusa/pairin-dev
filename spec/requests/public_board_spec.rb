@@ -116,7 +116,7 @@ RSpec.describe "Public board of open searches", type: :request do
       get public_board_path
 
       expect(subjects).to eq(["Python buddy"])
-      expect(note).to include("2 more open partner searches only members can see.")
+      expect(note).to include("Members can see 2 more open searches.")
       expect(Nokogiri::HTML(response.body).css("main a").map { |a| a["href"] })
         .to include(new_user_registration_path(ref: "board-members-only"))
     end
@@ -127,7 +127,27 @@ RSpec.describe "Public board of open searches", type: :request do
 
       get public_board_path(kind: "mock_interviews")
 
-      expect(note).to include("1 more open mock interview partner search only members can see.")
+      expect(note).to include("Members can see 1 more open search like that.")
+    end
+
+    it "counts within the chosen topic" do
+      python = create(:tag, name: "python")
+      create(:tagging, taggable: create(:pair_request, on_public_board: false), tag: python)
+      create(:pair_request, on_public_board: false)
+
+      get public_board_path(tag: "python")
+
+      expect(note).to include("Members can see 1 more open search like that.")
+    end
+
+    it "reads well for every kind" do
+      PairRequest::KINDS.each_key do |kind|
+        create(:pair_request, kind:, on_public_board: false)
+
+        get public_board_path(kind:)
+
+        expect(note).to include("Members can see 1 more open search like that.")
+      end
     end
 
     it "shows the count even when nothing public matches" do
@@ -136,13 +156,13 @@ RSpec.describe "Public board of open searches", type: :request do
       get public_board_path(kind: "code_review")
 
       expect(note).to include("No public searches like that right now.")
-      expect(note).to include("1 more open code review swap search")
+      expect(note).to include("Members can see 1 more open search like that.")
     end
 
     it "says nothing when every open search is public" do
       get public_board_path
 
-      expect(note).not_to include("only members can see")
+      expect(note).not_to include("Members can see")
     end
   end
 

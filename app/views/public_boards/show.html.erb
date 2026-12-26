@@ -18,7 +18,7 @@
     <%# Members see every open search; this page only shows the ones made public. %>
     <div class="mb-8 max-w-2xl bg-white border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
       <p class="font-bold text-black">
-        <%= pluralize(@members_only_count, "more open #{kind_label&.downcase || "partner"} search") %> only members can see.
+        Members can see <%= pluralize(@members_only_count, "more open search") %><%= " like that" if @kind || @tag %>.
       </p>
       <p class="text-sm text-gray-600 mt-1">
         This page shows the searches people chose to make public. Sign up free to see them all and apply.
