@@ -31,6 +31,7 @@ Rails.application.routes.draw do
   get "blog/feed.xml" => "blog#feed", as: :blog_feed, format: false, defaults: { format: :atom }
   get "blog/:slug" => "blog#show", as: :blog_post, constraints: { slug: /[a-z0-9-]+/ }
   get "sitemap.xml" => "sitemaps#show", as: :sitemap, format: false, defaults: { format: :xml }
+  get "tools/mock-interview" => "tools#mock_interview", as: :mock_interview_tool
 
   # One-time step for accounts with no date of birth.
   resource :date_of_birth, only: [:show, :update]

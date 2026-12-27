@@ -30,7 +30,10 @@ class StarterGuide
         link: { label: "Grind 75 is a free list to pick from", href: "https://www.techinterviewhandbook.org/grind75" }
       },
       { text: "As the interviewer, read the question, then mostly listen. Give a hint only when they're stuck." },
-      { text: "Use the last 5 minutes of each turn for feedback on four things: how clearly they explained, how they solved it, the code, and how they tested it." },
+      {
+        text: "Use the last 5 minutes of each turn for feedback on four things: how clearly they explained, how they solved it, the code, and how they tested it.",
+        link: { label: "Our free mock interview kit has a timer and this scorecard", href: "https://pairin.dev/tools/mock-interview" }
+      },
       {
         text: "For behavioural rounds, use the same swap, answered with STAR (situation, task, action, result).",
         link: { label: "Pick a question from this free list", href: "https://www.techinterviewhandbook.org/behavioral-interview-questions/" }

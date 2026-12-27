@@ -31,6 +31,8 @@ class IndexNow
       url(routes.blog_path),
       *BlogPost.all.map { |post| url(routes.blog_post_path(post)) },
       *KindPage.all.map { |page| url(page.path) },
+      url(routes.public_board_path),
+      url(routes.mock_interview_tool_path),
       url(routes.privacy_path),
       url(routes.terms_path)
     ]
