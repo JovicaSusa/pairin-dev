@@ -29,7 +29,7 @@ class Admin::WeeklyPostsController < Admin::BaseController
   private
 
   def set_edition
-    @edition = WeeklyEdition.find(params[:weekly_edition_id])
+    @edition = WeeklyEdition.find_by!(number: params[:weekly_edition_id])
   end
 
   def post_params
@@ -52,7 +52,10 @@ class Admin::WeeklyPostsController < Admin::BaseController
   def post_errors(post)
     post.errors.each_with_object({}) do |error, errors|
       key = { base: :learned, user_id: :who }.fetch(error.attribute, error.attribute)
-      errors[key] ||= error.attribute == :user_id ? "They already have a post this week" : error.full_message
+      errors[key] ||= if error.type == :minor then "They're under 18, so their reply can't go in an edition"
+      elsif error.attribute == :user_id then "They already have a post this week"
+      else error.full_message
+      end
     end
   end
 

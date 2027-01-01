@@ -14,4 +14,10 @@ class WeeklyEdition < ApplicationRecord
   def title = "Week #{number} · Learned & hard parts"
 
   def published? = published_at.present?
+
+  def publish!
+    update!(published_at: Time.current) unless published?
+  end
+
+  def to_param = number.to_s
 end

@@ -83,9 +83,13 @@ Rails.application.routes.draw do
   # Founder-only pages. Anyone else gets a 404.
   namespace :admin do
     resources :weekly_editions, only: [:index, :show, :create] do
+      post :publish, on: :member
       resources :posts, only: [:create, :update, :destroy], controller: "weekly_posts"
     end
   end
+
+  # "Learned & hard parts", for signed-in adults: /weekly and /weekly/3.
+  resources :weekly_editions, only: [:index, :show], path: "weekly"
 
   resources :conversations, only: [:index, :show] do
     post :not_a_match, on: :member

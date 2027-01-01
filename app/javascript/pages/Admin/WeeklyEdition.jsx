@@ -20,7 +20,7 @@ export default function WeeklyEdition({ edition, posts, maxLength }) {
 
   const submit = (e) => {
     e.preventDefault();
-    const base = `/admin/weekly_editions/${edition.id}/posts`;
+    const base = `/admin/weekly_editions/${edition.number}/posts`;
     const options = { preserveScroll: true, onSuccess: reset };
     if (editing) form.patch(`${base}/${editing.id}`, options);
     else form.post(base, options);
@@ -35,7 +35,12 @@ export default function WeeklyEdition({ edition, posts, maxLength }) {
 
   const destroy = (post) => {
     if (!window.confirm(`Delete ${post.user.name || post.user.email}'s post?`)) return;
-    router.delete(`/admin/weekly_editions/${edition.id}/posts/${post.id}`, { preserveScroll: true });
+    router.delete(`/admin/weekly_editions/${edition.number}/posts/${post.id}`, { preserveScroll: true });
+  };
+
+  const publish = () => {
+    if (!window.confirm(`Publish ${edition.title}? Members will see it straight away.`)) return;
+    router.post(`/admin/weekly_editions/${edition.number}/publish`, {}, { preserveScroll: true });
   };
 
   const field = (name, label, hint) => (
@@ -55,7 +60,18 @@ export default function WeeklyEdition({ edition, posts, maxLength }) {
       <Head title={`${edition.title} · Admin`} />
 
       <Link href="/admin/weekly_editions" className="mt-6 inline-block text-sm font-bold text-purple hover:underline">&larr; All editions</Link>
-      <PageHeader eyebrow={edition.publishedAt ? "Admin · Published" : "Admin · Not published"} title={edition.title} description="Light edits only: trim, fix typos, remove personal details. Never change the meaning." />
+      <PageHeader
+        eyebrow={edition.publishedAt ? "Admin · Published" : "Admin · Not published"}
+        title={edition.title}
+        description="Light edits only: trim, fix typos, remove personal details. Never change the meaning."
+        action={
+          edition.publishedAt ? (
+            <a href={`/weekly/${edition.number}`} className="font-bold text-purple hover:underline">See it as members do &rarr;</a>
+          ) : (
+            <Button onClick={publish} disabled={posts.length === 0}>Publish</Button>
+          )
+        }
+      />
 
       <form onSubmit={submit} className="mb-10 flex flex-col gap-4 rounded-xl border-2 border-black bg-yellow-50 p-5 shadow-[4px_4px_0_0_#000]">
         <h2 className="text-lg">{editing ? `Edit ${editing.user.name || editing.user.email}'s post` : "Add a reply"}</h2>
