@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+  <body style="margin: 0; padding: 32px 16px; background-color: #ffffff; color: #1f2937; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 16px; line-height: 24px">
+    <div style="max-width: 560px; margin: 0 auto">
+      <p>Hi<%= " #{@first_name}" if @first_name %>,</p>
+      <p>I'm trying something small: every Friday, people on Pairin share one thing they learned this week and one thing that was hard. On Monday I put them together on one page on Pairin, so you can see what others are working on and reply where you can help.</p>
+      <p>Just reply to this email with one or both:</p>
+      <ul style="padding-left: 20px">
+        <li style="margin-bottom: 8px"><strong>Learned:</strong> one thing you learned this week, and what helped, if anything: a video, an article, a person, a trick.</li>
+        <li><strong>Hard:</strong> something that was hard, whether you got past it or not.</li>
+      </ul>
+      <p>It doesn't have to be impressive. "Finally understood what a closure is" counts, and so does "I didn't code at all this week".</p>
+      <p>Your reply goes on Monday's page with your first name only, for people signed in to Pairin. If you'd rather keep it between us, write "private" and it stays with me.</p>
+      <p>Replies by Sunday evening make Monday's page.</p>
+      <p>Jovica, for the Pairin team</p>
+      <p style="margin-top: 32px; font-size: 12px; color: #475569">
+        You're getting this because you have an account on <a href="https://pairin.dev" style="color: #475569">Pairin</a>.
+        <a href="<%= @unsubscribe_url %>" style="color: #475569">Unsubscribe from Learned &amp; hard parts</a>
+      </p>
+    </div>
+  </body>
+</html>
