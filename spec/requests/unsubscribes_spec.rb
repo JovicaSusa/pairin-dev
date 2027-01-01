@@ -163,4 +163,16 @@ RSpec.describe "Unsubscribing", type: :request do
       expect { OfferReminderJob.perform_now(offer) }.to have_enqueued_mail(OfferMailer, :offer_reminder_email)
     end
   end
+
+  it "unsubscribes from the weekly edition on its own" do
+    token = user.unsubscribe_token("weekly")
+
+    get unsubscribe_path(category: "weekly", token:)
+    expect(response.body).to include("the weekly Learned &amp; hard parts emails")
+
+    post unsubscribe_path(category: "weekly", token:)
+
+    expect(user.reload.opted_out_of?("weekly")).to be(true)
+    expect(user.opted_out_of?("announcements")).to be(false)
+  end
 end

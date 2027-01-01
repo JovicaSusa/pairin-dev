@@ -1,0 +1,17 @@
+# "Learned & hard parts" (docs/learned-and-hard-parts.md): the Friday ask, and
+# later the Monday edition. Replies go to the founder, who puts them in the edition.
+class WeeklyEditionMailer < ApplicationMailer
+  include Unsubscribable
+
+  REPLY_TO = "hello@pairin.dev".freeze
+
+  layout false
+
+  def ask
+    @user = params[:user]
+    @first_name = @user.name.to_s.split.first
+    allow_unsubscribe(@user, "weekly")
+
+    mail(to: @user.email, reply_to: REPLY_TO, subject: "What did you learn this week, and what was hard?")
+  end
+end
