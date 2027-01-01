@@ -9,6 +9,8 @@ import {
   MessagesSquare,
   Users,
   Clock,
+  NotebookPen,
+  ShieldCheck,
   ChevronDown,
   LogOut,
   Menu,
@@ -24,6 +26,12 @@ const NAV_ITEMS = [
   { href: "/partners", label: "Partners", icon: Users },
   { href: "/activities", label: "Feed", icon: Rss },
   { href: "/availability", label: "Availability", icon: Clock },
+];
+
+// Shown only to some people (see the "nav" shared prop).
+const WEEKLY_ITEM = { href: "/weekly", label: "Learned & hard parts", icon: NotebookPen };
+const ADMIN_ITEMS = [
+  { href: "/admin/weekly_editions", label: "Admin: weekly editions", icon: ShieldCheck },
 ];
 
 const PAIR_REQUEST_SUBMENU = [
@@ -56,7 +64,7 @@ function NavLink({ href, label, icon: Icon, active, small = false, onClick, coun
 }
 
 function NavContent({ currentPath, currentUser, onNavigate }) {
-  const { unreadMessages } = usePage().props;
+  const { unreadMessages, nav = {} } = usePage().props;
   const cleanPath = currentPath.split("?")[0];
   // A search's applications belong to the poster's searches, not to finding a partner.
   const isApplicationsPage = /^\/pair_requests\/\d+\/offers$/.test(cleanPath);
@@ -102,8 +110,10 @@ function NavContent({ currentPath, currentUser, onNavigate }) {
 
           <NavLink {...NAV_ITEMS[1]} active={isActive(NAV_ITEMS[1].href)} onClick={onNavigate} count={unreadMessages} />
           <NavLink {...NAV_ITEMS[2]} active={isActive(NAV_ITEMS[2].href)} onClick={onNavigate} />
+          {nav.weekly && <NavLink {...WEEKLY_ITEM} active={isActive(WEEKLY_ITEM.href)} onClick={onNavigate} />}
           <NavLink {...NAV_ITEMS[3]} active={isActive(NAV_ITEMS[3].href)} onClick={onNavigate} />
           <NavLink {...NAV_ITEMS[4]} active={isActive(NAV_ITEMS[4].href)} onClick={onNavigate} />
+          {nav.admin && ADMIN_ITEMS.map((item) => <NavLink key={item.href} {...item} active={isActive(item.href)} small onClick={onNavigate} />)}
         </div>
       </nav>
 

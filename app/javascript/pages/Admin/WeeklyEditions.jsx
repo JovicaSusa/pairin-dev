@@ -23,7 +23,7 @@ export default function WeeklyEditions({ editions }) {
         <ul className="flex flex-col gap-3">
           {editions.map((edition) => (
             <li key={edition.id}>
-              <Link href={`/admin/weekly_editions/${edition.id}`} className="flex items-center justify-between rounded-xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_0_#000] hover:bg-yellow-50">
+              <Link href={`/admin/weekly_editions/${edition.number}`} className="flex items-center justify-between rounded-xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_0_#000] hover:bg-yellow-50">
                 <span className="font-bold">{edition.title}</span>
                 <span className="text-sm text-black/65">
                   {edition.postsCount} {edition.postsCount === 1 ? "post" : "posts"} · {edition.publishedAt ? "Published" : "Not published"}

@@ -7,7 +7,7 @@ class Admin::WeeklyEditionsController < Admin::BaseController
   end
 
   def show
-    edition = WeeklyEdition.find(params[:id])
+    edition = WeeklyEdition.find_by!(number: params[:id])
 
     render inertia: "Admin/WeeklyEdition", props: {
       edition: edition_props(edition, edition.posts.count),
@@ -20,6 +20,15 @@ class Admin::WeeklyEditionsController < Admin::BaseController
     edition = WeeklyEdition.start_next!
 
     redirect_to admin_weekly_edition_path(edition), notice: "Started #{edition.title}."
+  end
+
+  # Makes it visible to members. The Monday email goes out here too, once it exists.
+  def publish
+    edition = WeeklyEdition.find_by!(number: params[:id])
+    return redirect_to admin_weekly_edition_path(edition), alert: "Add at least one post first." if edition.posts.none?
+
+    edition.publish!
+    redirect_to admin_weekly_edition_path(edition), notice: "Published #{edition.title}."
   end
 
   private
