@@ -80,6 +80,13 @@ Rails.application.routes.draw do
     resources :resources, only: [:index, :create, :destroy], controller: "partners/resources"
   end
 
+  # Founder-only pages. Anyone else gets a 404.
+  namespace :admin do
+    resources :weekly_editions, only: [:index, :show, :create] do
+      resources :posts, only: [:create, :update, :destroy], controller: "weekly_posts"
+    end
+  end
+
   resources :conversations, only: [:index, :show] do
     post :not_a_match, on: :member
     post :block, on: :member

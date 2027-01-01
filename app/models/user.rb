@@ -22,6 +22,7 @@ class User < ApplicationRecord
   # side, including the other person's messages. The privacy policy promises this.
   belongs_to :signup_pair_request, class_name: "PairRequest", optional: true
   has_many :pair_requests, dependent: :destroy
+  has_many :weekly_posts, dependent: :destroy
   has_many :offers, foreign_key: :offerer_id, dependent: :destroy
   has_many :activities, foreign_key: :receiver_id, dependent: :destroy, inverse_of: :receiver
   has_many :availability_windows, dependent: :destroy
