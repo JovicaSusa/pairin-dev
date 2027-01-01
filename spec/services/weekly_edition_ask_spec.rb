@@ -47,7 +47,7 @@ RSpec.describe WeeklyEditionAsk, type: :unit do
       expect(mail.reply_to).to eq(["hello@pairin.dev"])
       expect(mail.subject).to eq("What did you learn this week, and what was hard?")
       text = mail.text_part.body.to_s
-      expect(text).to include("Hi Maya,", "Learned:", "Hard:", "first name", %("private"), "Unsubscribe from Learned & hard parts")
+      expect(text).to include("Hi Maya,", "Learned:", "what helped", "Hard:", "first name", %("private"), "Unsubscribe from Learned & hard parts")
       expect(text).to include("/unsubscribe/weekly/")
       expect(mail.html_part.body.to_s).to include("Learned:", "Hard:")
       expect(mail.header["List-Unsubscribe"].to_s).to include("/unsubscribe/weekly/")
