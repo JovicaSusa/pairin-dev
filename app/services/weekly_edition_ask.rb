@@ -5,12 +5,16 @@ class WeeklyEditionAsk
   # Long enough to cover a re-run over the weekend, short enough for next Friday.
   RESEND_AFTER = 5.days
 
-  def recipients
+  # Everyone the weekly emails go to: the Friday ask and the Monday edition.
+  def self.audience
     User
       .where.not(confirmed_at: nil)
       .where(suspended_at: nil, announcements_opted_out_at: nil, weekly_opted_out_at: nil)
       .where.not(id: User.minors.select(:id))
-      .where("weekly_ask_sent_at IS NULL OR weekly_ask_sent_at < ?", RESEND_AFTER.ago)
+  end
+
+  def recipients
+    self.class.audience.where("weekly_ask_sent_at IS NULL OR weekly_ask_sent_at < ?", RESEND_AFTER.ago)
   end
 
   def sent_this_week_count

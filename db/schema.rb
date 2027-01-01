@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2027_01_01_153000) do
+ActiveRecord::Schema[7.1].define(version: 2027_01_01_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "plpgsql"
@@ -244,6 +244,7 @@ ActiveRecord::Schema[7.1].define(version: 2027_01_01_153000) do
   create_table "weekly_editions", force: :cascade do |t|
     t.integer "number", null: false
     t.datetime "published_at"
+    t.datetime "emailed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["number"], name: "index_weekly_editions_on_number", unique: true

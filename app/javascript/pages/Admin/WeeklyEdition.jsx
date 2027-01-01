@@ -39,7 +39,7 @@ export default function WeeklyEdition({ edition, posts, maxLength }) {
   };
 
   const publish = () => {
-    if (!window.confirm(`Publish ${edition.title}? Members will see it straight away.`)) return;
+    if (!window.confirm(`Publish ${edition.title}? Members will see it straight away, and the Monday email goes out to everyone.`)) return;
     router.post(`/admin/weekly_editions/${edition.number}/publish`, {}, { preserveScroll: true });
   };
 
