@@ -1,7 +1,7 @@
 namespace :weekly_edition do
   desc "Send the Friday Learned & hard parts ask. Reports only, unless APPLY=1. TEST_EMAIL=you@example.com sends one copy. LIMIT=n sends a batch."
   task send_ask: :environment do
-    task = WeeklyEdition::SendAsk.new
+    task = WeeklyEditionAsk.new
 
     if (email = ENV["TEST_EMAIL"].presence)
       user = User.find_by(email:) || abort("No user with the email #{email}")
@@ -19,7 +19,7 @@ namespace :weekly_edition do
 
     puts "Will receive it:      #{task.recipients.count}"
     puts "This batch:           #{[ limit, task.recipients.count ].min}" if limit
-    puts "Already sent to (last #{WeeklyEdition::SendAsk::RESEND_AFTER.inspect}): #{task.sent_this_week_count}"
+    puts "Already sent to (last #{WeeklyEditionAsk::RESEND_AFTER.inspect}): #{task.sent_this_week_count}"
 
     if ENV["APPLY"] == "1"
       task.send_all(limit:)

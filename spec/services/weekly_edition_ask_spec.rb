@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe WeeklyEdition::SendAsk, type: :unit do
+RSpec.describe WeeklyEditionAsk, type: :unit do
   subject(:task) { described_class.new }
 
   describe "who gets it" do
