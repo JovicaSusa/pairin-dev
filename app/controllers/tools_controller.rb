@@ -22,4 +22,10 @@ class ToolsController < ApplicationController
     @type = MockInterviewKit.type(@question.type)
     @level = @type.levels.find { |level| level.casecmp?(params[:level].to_s) }
   end
+
+  # /tools/interview-feedback?type=coding. Every type is on the page; with
+  # JavaScript the tabs switch in place and the feedback builds up as you answer.
+  def interview_feedback
+    @type = InterviewFeedback.type(params[:type]) || InterviewFeedback.types.first
+  end
 end

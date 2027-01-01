@@ -35,10 +35,12 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
     end
   end
 
-  xml.url do
-    xml.loc canonical_url(mock_interview_tool_path)
-    xml.changefreq "monthly"
-    xml.priority "0.7"
+  [ mock_interview_tool_path, interview_feedback_tool_path ].each do |path|
+    xml.url do
+      xml.loc canonical_url(path)
+      xml.changefreq "monthly"
+      xml.priority "0.7"
+    end
   end
 
   [ privacy_path, terms_path ].each do |path|

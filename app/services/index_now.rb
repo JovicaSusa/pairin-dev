@@ -33,6 +33,7 @@ class IndexNow
       *KindPage.all.map { |page| url(page.path) },
       url(routes.public_board_path),
       url(routes.mock_interview_tool_path),
+      url(routes.interview_feedback_tool_path),
       url(routes.privacy_path),
       url(routes.terms_path)
     ]

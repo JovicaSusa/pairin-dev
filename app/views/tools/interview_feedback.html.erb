@@ -1,0 +1,143 @@
+<% content_for :title, "Free Mock Interview Feedback Form: Coding, Behavioural and System Design - Pairin" %>
+<% content_for :description, "Answer a few yes/no questions about your practice interview and get one fix for each thing to work on. For coding, behavioural and system design interviews. Free, no account needed." %>
+<% content_for :og_image, "og-mock_interviews.png" %>
+<% content_for :head do %>
+  <%= vite_javascript_tag "tools" %>
+<% end %>
+<% ref = "tool-interview-feedback" %>
+<% cta_href = user_signed_in? ? new_users_pair_request_path(kind: "mock_interviews", ref:) : new_user_registration_path(ref:) %>
+<% button = "inline-block font-headline font-bold text-sm px-5 py-2.5 rounded-md border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none cursor-pointer" %>
+<% card = "bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" %>
+
+<%= render "blog/header" %>
+
+<main data-controller="interview-feedback" data-interview-feedback-type-value="<%= @type.key %>">
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-yellow-50">
+    <span class="inline-flex items-center gap-2 text-xs font-bold text-purple uppercase tracking-widest mb-3">
+      <%= kind_icon("mock_interviews", css_class: "h-4 w-4") %> Free tool
+    </span>
+    <h1 class="font-display font-extrabold text-4xl md:text-5xl tracking-tight leading-tight mb-4">Mock interview feedback form</h1>
+    <p class="text-gray-700 text-lg leading-relaxed max-w-2xl">
+      Answer a few yes/no questions about how your practice interview went, or a real one, and get one fix for each thing to work on.
+      Use it on yourself, or fill it in for a partner you just interviewed. Free, no account needed, and nothing is saved.
+    </p>
+  </section>
+
+  <section id="form" class="px-6 md:px-16 lg:px-24 py-10 md:py-14 border-b-4 border-black bg-white">
+    <nav aria-label="Interview type" class="flex flex-wrap gap-2 mb-6">
+      <% InterviewFeedback.types.each do |type| %>
+        <% current = type.key == @type.key %>
+        <a
+          href="<%= interview_feedback_tool_path(type: type.key, anchor: "form") %>"
+          class="font-bold text-sm px-4 py-2 rounded-md border-2 border-black <%= current ? "bg-purple text-white" : "bg-white text-black hover:bg-yellow-50" %>"
+          data-type="<%= type.key %>"
+          data-interview-feedback-target="tab"
+          data-action="interview-feedback#pick"
+          <%= "aria-current=page" if current %>
+        ><%= type.label %></a>
+      <% end %>
+    </nav>
+
+    <div class="grid gap-8 lg:grid-cols-5 lg:items-start">
+      <form class="lg:col-span-3 <%= card %> p-6" data-interview-feedback-target="form" data-action="change->interview-feedback#update" onsubmit="return false">
+        <% InterviewFeedback.types.each do |type| %>
+          <div class="<%= "hidden" unless type.key == @type.key %>" data-type="<%= type.key %>" data-label="<%= type.label %>" data-interview-feedback-target="set">
+            <h2 class="text-xs font-bold text-gray-600 uppercase tracking-widest mb-4"><%= type.label %> interview: how did it go?</h2>
+            <% type.items.each do |item| %>
+              <fieldset class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b-2 border-gray-200 py-3 last:border-b-0" data-label="<%= item.label %>" data-tip="<%= item.tip %>">
+                <legend class="sr-only"><%= item.question %></legend>
+                <p class="font-bold leading-snug" aria-hidden="true"><%= item.question %></p>
+                <div class="flex shrink-0 gap-2">
+                  <% [["yes", "Yes", "peer-checked:bg-green"], ["no", "No", "peer-checked:bg-orange"]].each do |value, text, checked| %>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="<%= type.key %>[<%= item.id %>]" value="<%= value %>" class="peer sr-only">
+                      <span class="inline-block w-16 text-center text-sm font-bold px-3 py-1.5 rounded-md border-2 border-black bg-white <%= checked %> peer-focus-visible:ring-2 peer-focus-visible:ring-purple"><%= text %></span>
+                    </label>
+                  <% end %>
+                </div>
+              </fieldset>
+            <% end %>
+          </div>
+        <% end %>
+        <noscript><p class="text-sm text-gray-600 mt-4">Turn on JavaScript to see your feedback here, or read every fix in the list further down.</p></noscript>
+      </form>
+
+      <%# FEEDBACK: filled in by the controller as questions are answered. %>
+      <aside class="lg:col-span-2 lg:sticky lg:top-6 bg-yellow-50 <%= card %> p-6" aria-live="polite">
+        <h2 class="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3">Your feedback</h2>
+        <p class="text-gray-700 leading-relaxed" data-interview-feedback-target="empty">Answer a question and your feedback appears here.</p>
+
+        <div class="hidden" data-interview-feedback-target="results">
+          <p class="font-display font-extrabold text-3xl mb-4" data-interview-feedback-target="score"></p>
+          <div data-interview-feedback-target="workBox">
+            <h3 class="font-bold mb-2">Work on next time</h3>
+            <ul class="flex flex-col gap-3 mb-5 list-none" data-interview-feedback-target="work"></ul>
+          </div>
+          <div data-interview-feedback-target="goodBox">
+            <h3 class="font-bold mb-2">Went well</h3>
+            <ul class="flex flex-col gap-1 mb-5 list-none text-sm" data-interview-feedback-target="good"></ul>
+          </div>
+          <div class="flex flex-wrap gap-3 items-center">
+            <button type="button" data-action="interview-feedback#copy" class="<%= button %> bg-purple text-white">Copy feedback</button>
+            <button type="button" data-action="interview-feedback#clear" class="<%= button %> bg-white text-black">Clear</button>
+          </div>
+          <p class="text-sm font-bold mt-3" data-interview-feedback-target="copied"></p>
+          <p class="text-sm text-gray-600 mt-3">Keep it somewhere you'll see before your next practice, and pick one thing to change.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <%# CTA %>
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-purple text-white">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-3">Practise the ones you missed with a partner</h2>
+    <p class="text-lg leading-relaxed max-w-2xl mb-6">
+      Most of these only improve with practice out loud. Post a mock interview search on Pairin: people preparing at the same time apply, you chat first, and only commit if it's a good fit. Free.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="<%= cta_href %>" class="inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-orange text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none">Find a mock interview partner &rarr;</a>
+      <a href="<%= mock_interview_tool_path %>" class="inline-block font-headline font-bold text-base px-7 py-3.5 rounded-md border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none">Get questions and a timer</a>
+    </div>
+  </section>
+
+  <%# HOW TO USE IT %>
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-white">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">How to use it</h2>
+    <ol class="grid gap-4 md:grid-cols-3 list-none max-w-5xl">
+      <% [
+        ["Straight after", "Fill it in within a few minutes of the interview, while you still remember the moments you went quiet or rushed."],
+        ["Be honest", "Only you see it. A \"no\" isn't a failure: it's the thing that will make the biggest difference next time."],
+        ["Pick one fix", "Don't try to change everything at once. Choose one tip, practise it in your next session, then fill this in again."]
+      ].each_with_index do |(heading, body), i| %>
+        <li class="border-2 border-black rounded-xl bg-yellow-50 p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <span class="font-display font-extrabold text-2xl text-purple"><%= i + 1 %></span>
+          <p class="font-bold mt-1"><%= heading %></p>
+          <p class="text-sm text-gray-600 mt-1"><%= body %></p>
+        </li>
+      <% end %>
+    </ol>
+    <p class="mt-6 text-sm">Interviewing a partner? Fill it in for them during the last five minutes and paste the feedback into your chat. More on giving feedback: <%= link_to "How to run a mock interview with a partner", blog_post_path("how-to-run-a-mock-interview"), class: "font-bold text-purple underline" %>.</p>
+  </section>
+
+  <%# EVERY FIX: readable without JavaScript. %>
+  <section class="px-6 md:px-16 lg:px-24 py-12 md:py-16 border-b-4 border-black bg-yellow-50">
+    <h2 class="font-display font-extrabold text-3xl tracking-tight mb-6">Common interview mistakes, and how to fix them</h2>
+    <div class="grid gap-8 lg:grid-cols-3">
+      <% InterviewFeedback.types.each do |type| %>
+        <div>
+          <h3 class="font-display font-bold text-xl mb-3"><%= type.label %></h3>
+          <dl class="flex flex-col gap-4">
+            <% type.items.each do |item| %>
+              <div>
+                <dt class="font-bold text-sm"><%= item.question %></dt>
+                <dd class="text-sm text-gray-700 leading-relaxed mt-1"><%= item.tip %></dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</main>
+
+<%= render "home/footer" %>

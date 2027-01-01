@@ -27,9 +27,9 @@ RSpec.describe IndexNow do
       urls = described_class.new.all_urls
 
       expect(urls).to include("https://pairin.dev/", "https://pairin.dev/blog", post_url,
-        "https://pairin.dev/searches", "https://pairin.dev/tools/mock-interview",
+        "https://pairin.dev/searches", "https://pairin.dev/tools/mock-interview", "https://pairin.dev/tools/interview-feedback",
         "https://pairin.dev/privacy", "https://pairin.dev/terms")
-      expect(urls.size).to eq(6 + BlogPost.all.size + KindPage.all.size)
+      expect(urls.size).to eq(7 + BlogPost.all.size + KindPage.all.size)
     end
   end
 

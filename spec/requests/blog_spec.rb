@@ -96,6 +96,7 @@ RSpec.describe "Blog", type: :request do
         *BlogPost.all.map { |post| "https://pairin.dev/blog/#{post.slug}" },
         *KindPage.all.map { |page| "https://pairin.dev#{page.path}" },
         "https://pairin.dev/tools/mock-interview",
+        "https://pairin.dev/tools/interview-feedback",
         "https://pairin.dev/privacy",
         "https://pairin.dev/terms"
       )
