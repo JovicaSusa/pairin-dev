@@ -1,0 +1,23 @@
+Hi<%= " #{@first_name}" if @first_name %>,
+
+<%= @count == 1 ? "1 person" : "#{@count} people" %> shared their week in this edition of Learned & hard parts. <%= @count > @highlights.size ? "A few of them:" : "Here's what they wrote:" %>
+<% @highlights.each do |post| %>
+
+<%= post.user.public_name %>
+<% if post.learned -%>
+Learned: <%= post.learned %>
+<% end -%>
+<% if post.hard -%>
+Hard: <%= post.hard %>
+<% end -%>
+<% end %>
+
+If you've been where someone is stuck, a short reply goes a long way. And if one of these is what you're working on too, you might have found a partner.
+
+<%= @count > @highlights.size ? "Read all #{@count} and reply" : "Read it on Pairin and reply" %>: <%= weekly_edition_url(@edition) %>
+
+Jovica, for the Pairin team
+
+--
+You're getting this because you have an account on Pairin.
+Unsubscribe from Learned & hard parts: <%= @unsubscribe_url %>

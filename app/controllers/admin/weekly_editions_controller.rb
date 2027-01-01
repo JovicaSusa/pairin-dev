@@ -22,13 +22,13 @@ class Admin::WeeklyEditionsController < Admin::BaseController
     redirect_to admin_weekly_edition_path(edition), notice: "Started #{edition.title}."
   end
 
-  # Makes it visible to members. The Monday email goes out here too, once it exists.
+  # Makes it visible to members and sends the Monday email.
   def publish
     edition = WeeklyEdition.find_by!(number: params[:id])
     return redirect_to admin_weekly_edition_path(edition), alert: "Add at least one post first." if edition.posts.none?
 
     edition.publish!
-    redirect_to admin_weekly_edition_path(edition), notice: "Published #{edition.title}."
+    redirect_to admin_weekly_edition_path(edition), notice: "Published #{edition.title}. The Monday email is on its way."
   end
 
   private

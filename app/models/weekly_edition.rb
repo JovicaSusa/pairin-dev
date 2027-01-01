@@ -15,8 +15,23 @@ class WeeklyEdition < ApplicationRecord
 
   def published? = published_at.present?
 
+  # Makes it visible and sends the Monday email, once.
   def publish!
-    update!(published_at: Time.current) unless published?
+    return if published?
+
+    update!(published_at: Time.current)
+    WeeklyEditionEmailJob.perform_later(self)
+  end
+
+  # Up to three posts for the Monday email, those with a hard part first,
+  # leaving out anyone the reader has blocked or been blocked by.
+  def highlights_for(user, limit: 3)
+    posts.visible_to(user).includes(:user).order(Arel.sql("hard IS NULL"), :created_at).limit(limit)
+  end
+
+  # True only for the first caller, so two runs can't both send the email.
+  def claim_email!
+    self.class.where(id:, emailed_at: nil).update_all(emailed_at: Time.current) == 1
   end
 
   def to_param = number.to_s

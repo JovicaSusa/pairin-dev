@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <body style="margin: 0; padding: 32px 16px; background-color: #ffffff; color: #1f2937; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 16px; line-height: 24px">
+    <div style="max-width: 560px; margin: 0 auto">
+      <p>Hi<%= " #{@first_name}" if @first_name %>,</p>
+      <p><%= @count == 1 ? "1 person" : "#{@count} people" %> shared their week in this edition of Learned &amp; hard parts. <%= @count > @highlights.size ? "A few of them:" : "Here's what they wrote:" %></p>
+      <% @highlights.each do |post| %>
+        <div style="margin: 16px 0; padding: 16px; border: 2px solid #000001; border-radius: 12px">
+          <p style="margin: 0 0 8px; font-weight: 700"><%= post.user.public_name %></p>
+          <% if post.learned %>
+            <p style="margin: 0 0 8px"><strong>Learned:</strong> <%= post.learned %></p>
+          <% end %>
+          <% if post.hard %>
+            <p style="margin: 0"><strong>Hard:</strong> <%= post.hard %></p>
+          <% end %>
+        </div>
+      <% end %>
+      <p>If you've been where someone is stuck, a short reply goes a long way. And if one of these is what you're working on too, you might have found a partner.</p>
+      <p style="margin: 24px 0">
+        <a href="<%= weekly_edition_url(@edition) %>" style="display: inline-block; border: 2px solid #000001; border-radius: 12px; background-color: #FF8B37; padding: 12px 24px; font-weight: 600; color: #000001; text-decoration: none"><%= @count > @highlights.size ? "Read all #{@count} and reply" : "Read it on Pairin and reply" %></a>
+      </p>
+      <p>Jovica, for the Pairin team</p>
+      <p style="margin-top: 32px; font-size: 12px; color: #475569">
+        You're getting this because you have an account on <a href="https://pairin.dev" style="color: #475569">Pairin</a>.
+        <a href="<%= @unsubscribe_url %>" style="color: #475569">Unsubscribe from Learned &amp; hard parts</a>
+      </p>
+    </div>
+  </body>
+</html>
