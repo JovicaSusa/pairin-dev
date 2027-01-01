@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2027_01_01_170000) do
+ActiveRecord::Schema[7.1].define(version: 2027_01_01_173000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "plpgsql"
@@ -241,6 +241,17 @@ ActiveRecord::Schema[7.1].define(version: 2027_01_01_170000) do
     t.index ["suspended_at"], name: "index_users_on_suspended_at"
   end
 
+  create_table "weekly_comments", force: :cascade do |t|
+    t.bigint "weekly_post_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_weekly_comments_on_user_id"
+    t.index ["weekly_post_id", "created_at"], name: "index_weekly_comments_on_weekly_post_id_and_created_at"
+    t.index ["weekly_post_id"], name: "index_weekly_comments_on_weekly_post_id"
+  end
+
   create_table "weekly_editions", force: :cascade do |t|
     t.integer "number", null: false
     t.datetime "published_at"
@@ -287,6 +298,8 @@ ActiveRecord::Schema[7.1].define(version: 2027_01_01_170000) do
   add_foreign_key "shared_links", "users", column: "added_by_id"
   add_foreign_key "taggings", "tags"
   add_foreign_key "users", "pair_requests", column: "signup_pair_request_id", on_delete: :nullify
+  add_foreign_key "weekly_comments", "users"
+  add_foreign_key "weekly_comments", "weekly_posts"
   add_foreign_key "weekly_posts", "users"
   add_foreign_key "weekly_posts", "weekly_editions"
 end

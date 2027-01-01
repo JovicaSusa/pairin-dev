@@ -23,6 +23,7 @@ class User < ApplicationRecord
   belongs_to :signup_pair_request, class_name: "PairRequest", optional: true
   has_many :pair_requests, dependent: :destroy
   has_many :weekly_posts, dependent: :destroy
+  has_many :weekly_comments, dependent: :destroy
   has_many :offers, foreign_key: :offerer_id, dependent: :destroy
   has_many :activities, foreign_key: :receiver_id, dependent: :destroy, inverse_of: :receiver
   has_many :availability_windows, dependent: :destroy

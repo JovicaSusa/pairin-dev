@@ -5,6 +5,7 @@ class WeeklyPost < ApplicationRecord
 
   belongs_to :weekly_edition
   belongs_to :user
+  has_many :comments, class_name: "WeeklyComment", foreign_key: :weekly_post_id, inverse_of: :post, dependent: :destroy
 
   normalizes :learned, :hard, with: ->(text) { text.strip.presence }
 

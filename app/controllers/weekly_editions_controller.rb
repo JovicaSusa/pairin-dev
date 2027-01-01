@@ -1,9 +1,7 @@
 # "Learned & hard parts" (docs/learned-and-hard-parts.md): published weekly
 # editions of what people learned and found hard. Signed-in adults only.
 class WeeklyEditionsController < ApplicationController
-  include Authenticated
-
-  before_action :require_adult
+  include WeeklyEditionAccess
 
   def index
     editions = WeeklyEdition.published.order(number: :desc)
@@ -15,23 +13,21 @@ class WeeklyEditionsController < ApplicationController
   end
 
   def show
-    edition = WeeklyEdition.published.find_by!(number: params[:id])
-    posts = edition.posts.visible_to(current_user).includes(:user).order(:created_at)
+    edition = published_edition(params[:id])
+    posts = edition.posts.visible_to(current_user).includes(:user, comments: :user).order(:created_at).to_a
     @working_on = working_on(posts.map(&:user_id))
+    @hidden_user_ids = current_user.blocked_user_ids
 
     render inertia: "WeeklyEditions/Show", props: {
       edition: { number: edition.number, title: edition.title, publishedAt: edition.published_at },
       posts: posts.map { |post| post_props(post) },
+      commentMaxLength: WeeklyComment::MAX_LENGTH,
       newer: WeeklyEdition.published.where("number > ?", edition.number).minimum(:number),
       older: WeeklyEdition.published.where(number: ...edition.number).maximum(:number)
     }
   end
 
   private
-
-  def require_adult
-    raise ActiveRecord::RecordNotFound unless current_user.adult?
-  end
 
   # Each poster's newest switched-on search, for a "Working on" line that gives
   # their post context. Signed-in members can see these searches anyway.
@@ -47,9 +43,12 @@ class WeeklyEditionsController < ApplicationController
       workingOn: @working_on[post.user_id]&.truncate(80),
       learned: post.learned,
       hard: post.hard,
-      # Until comments exist, every post with a hard part is waiting for one.
-      needsReply: post.hard.present?,
-      own: post.user_id == current_user.id
+      # A hard part nobody else has replied to yet.
+      needsReply: post.hard.present? && post.comments.none? { |comment| comment.user_id != post.user_id },
+      own: post.user_id == current_user.id,
+      comments: post.comments.sort_by(&:created_at).reject { |comment| @hidden_user_ids.include?(comment.user_id) }.map do |comment|
+        { id: comment.id, firstName: comment.user.public_name, body: comment.body, createdAt: comment.created_at, own: comment.user_id == current_user.id, byPoster: comment.user_id == post.user_id }
+      end
     }
   end
 end
