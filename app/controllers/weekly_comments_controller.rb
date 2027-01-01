@@ -8,6 +8,7 @@ class WeeklyCommentsController < ApplicationController
     comment = post.comments.new(user: current_user, body: params[:body].to_s)
 
     if comment.save
+      WeeklyReplyActivities.call(comment)
       redirect_to weekly_edition_path(edition, anchor: "post-#{post.id}")
     else
       redirect_to weekly_edition_path(edition, anchor: "post-#{post.id}"), inertia: { errors: { "comment_#{post.id}" => comment.errors.full_messages.first } }

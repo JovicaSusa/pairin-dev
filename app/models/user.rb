@@ -81,12 +81,14 @@ class User < ApplicationRecord
 
   # Optional emails, each with a one-click unsubscribe. Emails about someone's own
   # searches and conversations are always sent.
-  EMAIL_CATEGORIES = %w[suggestions announcements weekly].freeze
+  EMAIL_CATEGORIES = %w[suggestions announcements weekly replies].freeze
 
   generates_token_for :unsubscribe_suggestions
   generates_token_for :unsubscribe_announcements
   # "Learned & hard parts": the Friday ask and the Monday edition.
   generates_token_for :unsubscribe_weekly
+  # "Learned & hard parts": the daily digest of new replies.
+  generates_token_for :unsubscribe_replies
 
   def self.find_by_unsubscribe_token(category, token)
     find_by_token_for(:"unsubscribe_#{category}", token) if EMAIL_CATEGORIES.include?(category)

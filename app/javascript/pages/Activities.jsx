@@ -27,6 +27,9 @@ export default function Activities({ activities }) {
               <div className="min-w-0">
                 <p className="font-bold">{activity.title}</p>
                 <p className="mt-1 text-black/65">{activity.content}</p>
+                {activity.url && (
+                  <Link href={activity.url} className="mt-2 inline-block text-sm font-bold text-purple hover:underline">Read it &rarr;</Link>
+                )}
               </div>
             </div>
           ))}

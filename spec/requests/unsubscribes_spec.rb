@@ -175,4 +175,16 @@ RSpec.describe "Unsubscribing", type: :request do
     expect(user.reload.opted_out_of?("weekly")).to be(true)
     expect(user.opted_out_of?("announcements")).to be(false)
   end
+
+  it "unsubscribes from the daily replies email on its own" do
+    token = user.unsubscribe_token("replies")
+
+    get unsubscribe_path(category: "replies", token:)
+    expect(response.body).to include("the daily emails about replies in Learned &amp; hard parts")
+
+    post unsubscribe_path(category: "replies", token:)
+
+    expect(user.reload.opted_out_of?("replies")).to be(true)
+    expect(user.opted_out_of?("weekly")).to be(false)
+  end
 end

@@ -12,4 +12,11 @@ class WeeklyComment < ApplicationRecord
 
   # People the viewer hasn't blocked and who haven't blocked them.
   scope :visible_to, ->(user) { where.not(user_id: user.blocked_user_ids) }
+
+  # Who to tell about this reply: the poster and everyone who replied to the
+  # post before it, but never its author or anyone in a block with them.
+  def recipient_ids
+    earlier = post.comments.select { |comment| comment.created_at < created_at }.map(&:user_id)
+    ([post.user_id] + earlier).uniq - [user_id] - user.blocked_user_ids
+  end
 end
