@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2027_01_01_150800) do
+ActiveRecord::Schema[7.1].define(version: 2027_01_01_153000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "plpgsql"
@@ -229,6 +229,7 @@ ActiveRecord::Schema[7.1].define(version: 2027_01_01_150800) do
     t.datetime "board_invite_sent_at"
     t.datetime "weekly_opted_out_at"
     t.datetime "weekly_ask_sent_at"
+    t.boolean "admin", default: false, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["country"], name: "index_users_on_country"
     t.index ["date_of_birth"], name: "index_users_on_date_of_birth"
@@ -238,6 +239,26 @@ ActiveRecord::Schema[7.1].define(version: 2027_01_01_150800) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["signup_pair_request_id"], name: "index_users_on_signup_pair_request_id"
     t.index ["suspended_at"], name: "index_users_on_suspended_at"
+  end
+
+  create_table "weekly_editions", force: :cascade do |t|
+    t.integer "number", null: false
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["number"], name: "index_weekly_editions_on_number", unique: true
+  end
+
+  create_table "weekly_posts", force: :cascade do |t|
+    t.bigint "weekly_edition_id", null: false
+    t.bigint "user_id", null: false
+    t.text "learned"
+    t.text "hard"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_weekly_posts_on_user_id"
+    t.index ["weekly_edition_id", "user_id"], name: "index_weekly_posts_on_weekly_edition_id_and_user_id", unique: true
+    t.index ["weekly_edition_id"], name: "index_weekly_posts_on_weekly_edition_id"
   end
 
   add_foreign_key "activities", "users", column: "receiver_id"
@@ -265,4 +286,6 @@ ActiveRecord::Schema[7.1].define(version: 2027_01_01_150800) do
   add_foreign_key "shared_links", "users", column: "added_by_id"
   add_foreign_key "taggings", "tags"
   add_foreign_key "users", "pair_requests", column: "signup_pair_request_id", on_delete: :nullify
+  add_foreign_key "weekly_posts", "users"
+  add_foreign_key "weekly_posts", "weekly_editions"
 end
