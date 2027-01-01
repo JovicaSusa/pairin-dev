@@ -1,0 +1,17 @@
+Hi<%= " #{@first_name}" if @first_name %>,
+
+Here's what people replied in Learned & hard parts today.
+<% @groups.each do |post, comments| %>
+
+<%= post.user_id == @user.id ? "On your post" : "On #{post.user.public_name}'s post, which you replied to" %> (Week <%= post.weekly_edition.number %>):
+<% comments.each do |comment| -%>
+- <%= comment.user.public_name %>: <%= comment.body.squish.truncate(300) %>
+<% end -%>
+Read and reply: <%= weekly_edition_url(post.weekly_edition, anchor: "post-#{post.id}") %>
+<% end %>
+
+Jovica, for the Pairin team
+
+--
+You're getting this because someone replied in a conversation you're part of on Pairin. You get at most one of these a day.
+Stop these daily emails: <%= @unsubscribe_url %>

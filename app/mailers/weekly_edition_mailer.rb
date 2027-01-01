@@ -30,8 +30,25 @@ class WeeklyEditionMailer < ApplicationMailer
 
   # For admins: the last day's new replies, to keep an eye on tone.
   def comment_summary
-    @comments = params[:comments]
+    @comments = WeeklyComment.where(id: params[:comment_ids]).includes(:user, post: [:user, :weekly_edition]).order(:created_at).to_a
+    return if @comments.empty?
+
     count = @comments.size == 1 ? "1 new reply" : "#{@comments.size} new replies"
     mail(to: params[:admin].email, subject: "Learned & hard parts: #{count} in the last day")
+  end
+
+  # The daily digest of new replies on someone's post, or on posts they replied
+  # to. Skips replies deleted since, or by people now in a block with them.
+  def replies_digest
+    @user = params[:user]
+    @first_name = @user.name.to_s.split.first
+    comments = WeeklyComment.where(id: params[:comment_ids]).visible_to(@user)
+      .includes(:user, post: [:user, :weekly_edition]).order(:created_at).to_a
+    return if comments.empty?
+
+    @groups = comments.group_by(&:post)
+    allow_unsubscribe(@user, "replies")
+    count = comments.size == 1 ? "1 new reply" : "#{comments.size} new replies"
+    mail(to: @user.email, subject: "#{count} in Learned & hard parts")
   end
 end

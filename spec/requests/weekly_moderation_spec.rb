@@ -113,7 +113,7 @@ RSpec.describe "Moderating Learned & hard parts", type: :request do
     end
 
     it "lists each reply under its post, with a link" do
-      mail = WeeklyEditionMailer.with(admin:, comments: [comment]).comment_summary
+      mail = WeeklyEditionMailer.with(admin:, comment_ids: [comment.id]).comment_summary
       text = mail.body.to_s
 
       expect(mail.to).to eq([admin.email])

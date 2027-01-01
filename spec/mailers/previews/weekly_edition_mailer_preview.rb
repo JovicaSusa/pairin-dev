@@ -10,6 +10,11 @@ class WeeklyEditionMailerPreview < ActionMailer::Preview
   end
 
   def comment_summary
-    WeeklyEditionMailer.with(admin: User.first, comments: WeeklyComment.includes(:user, post: [:user, :weekly_edition]).last(5)).comment_summary
+    WeeklyEditionMailer.with(admin: User.first, comment_ids: WeeklyComment.last(5).map(&:id)).comment_summary
+  end
+
+  def replies_digest
+    comment = WeeklyComment.last
+    WeeklyEditionMailer.with(user: comment.post.user, comment_ids: WeeklyComment.last(5).map(&:id)).replies_digest
   end
 end

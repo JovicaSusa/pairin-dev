@@ -25,3 +25,6 @@ production:
   summarize_weekly_comments:
     class: WeeklyCommentSummaryJob
     schedule: at 8am every day
+  send_weekly_replies_digest:
+    class: WeeklyRepliesDigestJob
+    schedule: at 4pm every day
