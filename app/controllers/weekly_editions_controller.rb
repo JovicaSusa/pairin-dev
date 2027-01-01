@@ -22,6 +22,7 @@ class WeeklyEditionsController < ApplicationController
       edition: { number: edition.number, title: edition.title, publishedAt: edition.published_at },
       posts: posts.map { |post| post_props(post) },
       commentMaxLength: WeeklyComment::MAX_LENGTH,
+      canModerate: current_user.admin?,
       newer: WeeklyEdition.published.where("number > ?", edition.number).minimum(:number),
       older: WeeklyEdition.published.where(number: ...edition.number).maximum(:number)
     }

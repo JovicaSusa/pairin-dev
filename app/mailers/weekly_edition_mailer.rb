@@ -27,4 +27,11 @@ class WeeklyEditionMailer < ApplicationMailer
     people = @count == 1 ? "1 person" : "#{@count} people"
     mail(to: @user.email, reply_to: REPLY_TO, subject: "Week #{@edition.number}: what #{people} learned and found hard")
   end
+
+  # For admins: the last day's new replies, to keep an eye on tone.
+  def comment_summary
+    @comments = params[:comments]
+    count = @comments.size == 1 ? "1 new reply" : "#{@comments.size} new replies"
+    mail(to: params[:admin].email, subject: "Learned & hard parts: #{count} in the last day")
+  end
 end

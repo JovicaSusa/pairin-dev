@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -26,10 +27,44 @@ function Part({ label, text }) {
   );
 }
 
-function Comment({ comment, base }) {
+const LINK_BUTTON = "text-xs font-bold text-black/55 hover:text-red";
+
+// A short "what's wrong?" box. The report is emailed to us; nobody else sees it.
+function ReportForm({ url, what, onDone }) {
+  const { errors } = usePage().props;
+  const form = useForm({ reason: "" });
+
+  const submit = (e) => {
+    e.preventDefault();
+    form.post(url, { preserveScroll: true, onSuccess: onDone });
+  };
+
+  return (
+    <form onSubmit={submit} className="mt-2 flex flex-col gap-2 rounded-lg border-2 border-black/15 bg-white p-3">
+      <Textarea
+        aria-label={`Why are you reporting this ${what}?`}
+        rows={2}
+        maxLength={1000}
+        placeholder={`What's wrong with this ${what}? Only the Pairin team sees this.`}
+        value={form.data.reason}
+        onChange={(e) => form.setData("reason", e.target.value)}
+      />
+      {errors?.report && <div className="text-sm font-bold text-red">{errors.report}</div>}
+      <div className="flex items-center gap-3">
+        <Button type="submit" size="sm" variant="neutral" disabled={form.processing || !form.data.reason.trim()}>Send report</Button>
+        <button type="button" onClick={onDone} className={LINK_BUTTON}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+function Comment({ comment, base, canModerate }) {
+  const [reporting, setReporting] = useState(false);
+  const url = `${base}/comments/${comment.id}`;
+
   const destroy = () => {
-    if (!window.confirm("Delete your reply?")) return;
-    router.delete(`${base}/comments/${comment.id}`, { preserveScroll: true });
+    if (!window.confirm(comment.own ? "Delete your reply?" : `Delete ${comment.firstName}'s reply for everyone?`)) return;
+    router.delete(url, { preserveScroll: true });
   };
 
   return (
@@ -39,10 +74,29 @@ function Comment({ comment, base }) {
           {comment.firstName}
           {comment.byPoster && <span className="ml-1 font-normal text-black/55">(posted this)</span>}
         </p>
-        {comment.own && <button type="button" onClick={destroy} className="text-xs font-bold text-black/55 hover:text-red">Delete</button>}
+        <div className="flex gap-3">
+          {!comment.own && !reporting && <button type="button" onClick={() => setReporting(true)} className={LINK_BUTTON}>Report</button>}
+          {(comment.own || canModerate) && <button type="button" onClick={destroy} className={LINK_BUTTON}>Delete</button>}
+        </div>
       </div>
       <p className="mt-1 whitespace-pre-line text-sm leading-relaxed"><Linkified text={comment.body} /></p>
+      {reporting && <ReportForm url={`${url}/report`} what="reply" onDone={() => setReporting(false)} />}
     </li>
+  );
+}
+
+function PostActions({ post, base, canModerate, onDelete }) {
+  const [reporting, setReporting] = useState(false);
+
+  return (
+    <div className="mt-3">
+      <div className="flex gap-4">
+        {post.own && <button type="button" onClick={onDelete} className={LINK_BUTTON}>Delete my post</button>}
+        {!post.own && !reporting && <button type="button" onClick={() => setReporting(true)} className={LINK_BUTTON}>Report post</button>}
+        {!post.own && canModerate && <button type="button" onClick={onDelete} className={LINK_BUTTON}>Delete post (admin)</button>}
+      </div>
+      {reporting && <ReportForm url={`${base}/report`} what="post" onDone={() => setReporting(false)} />}
+    </div>
   );
 }
 
@@ -75,11 +129,12 @@ function ReplyForm({ base, postId, maxLength, placeholder }) {
 
 // One weekly edition: each person's post, with what they learned, what was
 // hard, and replies from others.
-export default function WeeklyEditionShow({ edition, posts, commentMaxLength, newer, older }) {
+export default function WeeklyEditionShow({ edition, posts, commentMaxLength, canModerate, newer, older }) {
   const published = new Date(edition.publishedAt).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   const deletePost = (post) => {
-    if (!window.confirm("Delete your post? It goes for everyone, with its replies.")) return;
+    const question = post.own ? "Delete your post? It goes for everyone, with its replies." : `Delete ${post.firstName}'s post for everyone, with its replies?`;
+    if (!window.confirm(question)) return;
     router.delete(`/weekly/${edition.number}/posts/${post.id}`, { preserveScroll: true });
   };
 
@@ -116,7 +171,7 @@ export default function WeeklyEditionShow({ edition, posts, commentMaxLength, ne
               <div className="mt-4 border-t-2 border-black/10 pt-3">
                 {post.comments.length > 0 && (
                   <ul className="flex flex-col gap-2">
-                    {post.comments.map((comment) => <Comment key={comment.id} comment={comment} base={base} />)}
+                    {post.comments.map((comment) => <Comment key={comment.id} comment={comment} base={base} canModerate={canModerate} />)}
                   </ul>
                 )}
                 <ReplyForm
@@ -125,9 +180,7 @@ export default function WeeklyEditionShow({ edition, posts, commentMaxLength, ne
                   maxLength={commentMaxLength}
                   placeholder={post.own ? "Reply to the people who replied…" : post.hard ? "Been there? Share what helped…" : "Say something to " + post.firstName + "…"}
                 />
-                {post.own && (
-                  <button type="button" onClick={() => deletePost(post)} className="mt-3 text-xs font-bold text-black/55 hover:text-red">Delete my post</button>
-                )}
+                <PostActions post={post} base={base} canModerate={canModerate} onDelete={() => deletePost(post)} />
               </div>
             </li>
           );

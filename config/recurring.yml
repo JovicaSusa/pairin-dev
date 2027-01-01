@@ -22,3 +22,6 @@ production:
   remind_about_sessions:
     class: RemindAboutSessionsJob
     schedule: every 5 minutes
+  summarize_weekly_comments:
+    class: WeeklyCommentSummaryJob
+    schedule: at 8am every day
