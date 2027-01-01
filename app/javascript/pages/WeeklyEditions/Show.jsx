@@ -29,8 +29,11 @@ export default function WeeklyEditionShow({ edition, posts, newer, older }) {
       <ul className="flex flex-col gap-5">
         {posts.map((post) => (
           <li key={post.id} className="rounded-xl border-2 border-black bg-white p-5 shadow-[4px_4px_0_0_#000]">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="font-display text-lg font-bold">{post.firstName}{post.own && <span className="ml-2 text-sm font-normal text-black/55">(you)</span>}</p>
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-display text-lg font-bold">{post.firstName}{post.own && <span className="ml-2 text-sm font-normal text-black/55">(you)</span>}</p>
+                {post.workingOn && <p className="truncate text-sm italic text-black/60">Working on: {post.workingOn}</p>}
+              </div>
               {post.needsReply && (
                 <span className="shrink-0 rounded-md border-2 border-black bg-orange px-2 py-0.5 text-xs font-bold">Needs a reply</span>
               )}

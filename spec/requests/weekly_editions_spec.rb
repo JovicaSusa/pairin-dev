@@ -45,6 +45,18 @@ RSpec.describe "Learned & hard parts editions", type: :request do
       expect(response.body).not_to include(maya.email)
     end
 
+    it "shows what each poster is working on, from their newest switched-on search" do
+      publish(edition)
+      create(:pair_request, user: maya, subject: "Older search", created_at: 2.days.ago)
+      create(:pair_request, user: maya, subject: "Interview prep (DSA)")
+      create(:pair_request, user: maya, subject: "Paused one", created_at: 1.minute.from_now).switch_off!
+      edition.posts.create!(user: create(:user, name: "Tom Smith"), learned: "Closures")
+
+      get weekly_edition_path(edition)
+
+      expect(props["posts"].map { |p| p.values_at("firstName", "workingOn") }).to eq([["Maya", "Interview prep (DSA)"], ["Tom", nil]])
+    end
+
     it "hides posts from people the reader blocked, or who blocked the reader" do
       publish(edition)
       blocked = create(:user, name: "Blocked Person")
