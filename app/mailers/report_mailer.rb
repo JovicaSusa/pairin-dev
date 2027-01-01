@@ -11,4 +11,17 @@ class ReportMailer < ApplicationMailer
 
     mail(to: Rails.configuration.x.reports_email, subject: "Report: conversation ##{@offer.id}")
   end
+
+  # A post or reply in "Learned & hard parts".
+  def weekly_report
+    @reporter = params[:reporter]
+    @reason = params[:reason]
+    @post = params[:post]
+    @comment = params[:comment]
+    @reported = (@comment || @post).user
+    @edition = @post.weekly_edition
+
+    what = @comment ? "reply" : "post"
+    mail(to: Rails.configuration.x.reports_email, subject: "Report: #{what} in #{@edition.title}")
+  end
 end

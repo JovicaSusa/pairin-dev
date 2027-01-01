@@ -1,0 +1,19 @@
+<h1>Learned &amp; hard parts report</h1>
+
+<p><strong>Reported by:</strong> <%= @reporter.display_name %> (user <%= @reporter.id %>, <%= @reporter.email %>)</p>
+<p><strong>Reported:</strong> <%= @reported.display_name %> (user <%= @reported.id %>, <%= @reported.email %>)</p>
+<p><strong>Where:</strong> <%= link_to @edition.title, weekly_edition_url(@edition, anchor: "post-#{@post.id}") %>, <%= @comment ? "a reply to #{@post.user.display_name}'s post" : "their post" %></p>
+
+<h2>Reason</h2>
+<p style="white-space: pre-wrap"><%= @reason %></p>
+
+<h2>What was reported</h2>
+<% if @comment %>
+  <p style="white-space: pre-wrap"><%= @comment.body %></p>
+  <p><em>Posted <%= @comment.created_at.utc.to_fs(:long) %> UTC</em></p>
+<% else %>
+  <% if @post.learned %><p><strong>Learned:</strong> <span style="white-space: pre-wrap"><%= @post.learned %></span></p><% end %>
+  <% if @post.hard %><p><strong>Hard:</strong> <span style="white-space: pre-wrap"><%= @post.hard %></span></p><% end %>
+<% end %>
+
+<p>As an admin, you can delete it from the page itself: open the link above while signed in.</p>

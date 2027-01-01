@@ -1,0 +1,11 @@
+<%= @comments.size == 1 ? "1 new reply" : "#{@comments.size} new replies" %> in Learned & hard parts in the last day.
+<% @comments.group_by { |c| c.post }.each do |post, comments| %>
+
+On <%= post.user.display_name %>'s post, <%= post.weekly_edition.title %>:
+<%= weekly_edition_url(post.weekly_edition, anchor: "post-#{post.id}") %>
+<% comments.each do |comment| -%>
+- <%= comment.user.display_name %> (user <%= comment.user_id %>): <%= comment.body.squish %>
+<% end -%>
+<% end %>
+
+To remove one, open the link while signed in and press Delete.

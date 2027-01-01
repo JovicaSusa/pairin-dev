@@ -91,7 +91,10 @@ Rails.application.routes.draw do
   # "Learned & hard parts", for signed-in adults: /weekly and /weekly/3.
   resources :weekly_editions, only: [:index, :show], path: "weekly" do
     resources :posts, only: [:destroy], controller: "weekly_posts" do
-      resources :comments, only: [:create, :destroy], controller: "weekly_comments"
+      post :report, on: :member
+      resources :comments, only: [:create, :destroy], controller: "weekly_comments" do
+        post :report, on: :member
+      end
     end
   end
 
